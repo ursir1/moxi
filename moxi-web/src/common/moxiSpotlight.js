@@ -9,7 +9,13 @@ const memoryCache = new Map();
 
 function getCatalogKey(req) {
     if (!req || !req.path) return '';
-    return `${req.base || ''}::${req.path.type || ''}::${req.path.id || ''}`;
+    const base = String(req.base || '').replace(/\/manifest\.json\/?$/i, '').replace(/\/+$/, '').toLowerCase();
+    const type = String(req.path.type || '').toLowerCase();
+    const id = String(req.path.id || '').toLowerCase();
+    const extra = Array.isArray(req.path.extra)
+        ? req.path.extra.map(([k, v]) => `${k}=${v}`).sort().join('&').toLowerCase()
+        : '';
+    return `${base}::${type}::${id}::${extra}`;
 }
 
 function getStoredSpotlightRequests() {
@@ -43,7 +49,41 @@ function buildCatalogUrl(req) {
     const base = String(req.base).replace(/\/manifest\.json\/?$/i, '').replace(/\/+$/, '');
     const type = encodeURIComponent(req.path.type || 'movie');
     const id = encodeURIComponent(req.path.id || 'top');
-    return `${base}/catalog/${type}/${id}.json`;
+    const extra = Array.isArray(req.path.extra) && req.path.extra.length > 0
+        ? '/' + req.path.extra.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&')
+        : '';
+    return `${base}/catalog/${type}/${id}${extra}.json`;
+}
+
+function normalizeSpotlightItem(meta) {
+    if (!meta || !meta.id) return null;
+    const type = meta.type || 'movie';
+    const id = meta.id;
+    const detailsPath = `#/metadetails/${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
+    return {
+        id,
+        type,
+        name: meta.name || '',
+        description: meta.description || '',
+        logo: meta.logo || null,
+        background: meta.background || null,
+        poster: meta.poster || null,
+        posterShape: meta.posterShape || 'poster',
+        releaseInfo: meta.releaseInfo || (meta.year ? String(meta.year) : null),
+        runtime: meta.runtime || null,
+        released: meta.released ? new Date(meta.released) : null,
+        trailerStreams: Array.isArray(meta.trailerStreams) ? meta.trailerStreams : [],
+        links: Array.isArray(meta.links) ? meta.links : (Array.isArray(meta.genres) ? meta.genres.map((g) => ({ name: g, category: 'Genres', url: `stremio:///search?search=${encodeURIComponent(g)}` })) : []),
+        behaviorHints: meta.behaviorHints || {},
+        inLibrary: false,
+        watched: false,
+        deepLinks: {
+            metaDetailsVideos: detailsPath,
+            metaDetailsStreams: detailsPath,
+            player: detailsPath,
+            ...(meta.deepLinks || {})
+        }
+    };
 }
 
 async function fetchExtraCatalogMetas(req) {
@@ -57,11 +97,13 @@ async function fetchExtraCatalogMetas(req) {
         if (!res.ok) return [];
         const data = await res.json();
         const metas = Array.isArray(data?.metas) ? data.metas : [];
-        const withBg = metas
+        const normalized = metas
             .filter((m) => m && typeof m.background === 'string' && m.background.length > 0)
+            .map(normalizeSpotlightItem)
+            .filter(Boolean)
             .slice(0, 6);
-        memoryCache.set(key, withBg);
-        return withBg;
+        memoryCache.set(key, normalized);
+        return normalized;
     } catch (_e) {
         return [];
     }

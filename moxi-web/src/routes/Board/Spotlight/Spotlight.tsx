@@ -32,7 +32,8 @@ const Spotlight = ({ className, items, sentinelRef }: Props) => {
     const routeActive = useRouteActive();
     const isMobile = useMediaQuery(MOBILE_QUERY);
     const [reducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches);
-    const ids = useMemo(() => items.map((item) => item.id), [items]);
+    const validItems = useMemo(() => items.filter((it) => it && typeof it.id === 'string'), [items]);
+    const ids = useMemo(() => validItems.map((item) => item.id), [validItems]);
     const { index, paused, shown, go, pause, togglePaused } = useCarousel(ids, reducedMotion);
     const swipeStart = useRef<number | null>(null);
     const stopped = paused || isMobile || !routeActive;
@@ -79,7 +80,7 @@ const Spotlight = ({ className, items, sentinelRef }: Props) => {
         >
             <div className={styles['art']} aria-hidden={'true'}>
                 {
-                    items.map((item, slide) => (
+                    validItems.map((item, slide) => (
                         shown.has(item.id) ?
                             <div key={item.id} className={classNames(styles['backdrop'], { [styles['on']]: slide === index })}>
                                 <Image className={styles['image']} src={item.background ?? undefined} alt={''} renderFallback={renderNothing} />
@@ -91,7 +92,7 @@ const Spotlight = ({ className, items, sentinelRef }: Props) => {
                 <div className={styles['scrim']} />
             </div>
             {
-                items.map((item, slide) => (
+                validItems.map((item, slide) => (
                     <Slide
                         key={item.id}
                         id={`${id}-${slide}`}
@@ -104,7 +105,7 @@ const Spotlight = ({ className, items, sentinelRef }: Props) => {
             <Pager
                 className={styles['pager']}
                 id={id}
-                labels={items.map(({ name }) => name)}
+                labels={validItems.map(({ name }) => name || '')}
                 index={index}
                 stopped={stopped}
                 onSelect={(slide) => go(slide, true)}

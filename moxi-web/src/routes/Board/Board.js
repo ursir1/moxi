@@ -17,6 +17,25 @@ const { default: RemoteNotification } = require('stremio/components/RemoteNotifi
 const { useMoxiProfile, getProfileWatchedIds, isKidSafeItem, isFamilySafeItem } = require('stremio/common/moxiProfiles');
 const { useExtraSpotlightItems } = require('stremio/common/moxiSpotlight');
 
+class SpotlightErrorBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+    }
+    static getDerivedStateFromError() {
+        return { hasError: true };
+    }
+    componentDidCatch(err) {
+        console.warn('[Spotlight] Caught render error, falling back:', err);
+    }
+    render() {
+        if (this.state.hasError) {
+            return this.props.fallback || null;
+        }
+        return this.props.children;
+    }
+}
+
 const THRESHOLD = 5;
 
 const Board = () => {
@@ -126,20 +145,22 @@ const Board = () => {
             <RemoteNotification catalogs={filteredCatalogs} watching={profileContinueWatching.items} />
             <MainNavBars className={classnames(styles['board-content-container'], { [styles['with-spotlight']]: spotlightVisible, [styles['scrolled']]: scrolledPastSpotlight })} route={'board'}>
                 <div ref={scrollContainerRef} className={styles['board-content']} onScroll={onScroll}>
-                    {
-                        spotlightItems.length > 0 ?
-                            <Spotlight
-                                key={spotlightItems[0].id}
-                                className={styles['board-spotlight']}
-                                items={spotlightItems}
-                                sentinelRef={spotlightSentinelRef}
-                            />
-                            :
-                            spotlightVisible ?
-                                <SpotlightPlaceholder className={styles['board-spotlight']} />
+                    <SpotlightErrorBoundary fallback={spotlightVisible ? <SpotlightPlaceholder className={styles['board-spotlight']} /> : null}>
+                        {
+                            spotlightItems.length > 0 ?
+                                <Spotlight
+                                    key={spotlightItems[0].id}
+                                    className={styles['board-spotlight']}
+                                    items={spotlightItems}
+                                    sentinelRef={spotlightSentinelRef}
+                                />
                                 :
-                                null
-                    }
+                                spotlightVisible ?
+                                    <SpotlightPlaceholder className={styles['board-spotlight']} />
+                                    :
+                                    null
+                        }
+                    </SpotlightErrorBoundary>
                     {
                         profileContinueWatching.items.length > 0 ?
                             <MetaRow

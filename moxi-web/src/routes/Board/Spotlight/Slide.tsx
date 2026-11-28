@@ -24,19 +24,19 @@ type Props = {
 
 const Slide = ({ id, item, active, onToggleLibrary }: Props) => {
     const { t } = useTranslation();
-    const { groups, imdb } = useMetaLinks(item.links);
+    const { groups, imdb } = useMetaLinks(item?.links);
     const genres = groups.find(({ category }) => category === CONSTANTS.GENRES_LINK_CATEGORY)?.links.map(({ label }) => t(label)).join(', ') ?? null;
-    const detailsHref = getMetaDetailsHref(item.deepLinks);
-    const watchHref = item.deepLinks.player ?? item.deepLinks.metaDetailsStreams ?? item.deepLinks.metaDetailsVideos;
-    const trailerHref = item.trailerStreams[0]?.deepLinks.player ?? null;
-    const libraryLabel = item.inLibrary ? t('REMOVE_FROM_LIB') : t('ADD_TO_LIB');
+    const detailsHref = getMetaDetailsHref(item?.deepLinks);
+    const watchHref = item?.deepLinks?.player ?? item?.deepLinks?.metaDetailsStreams ?? item?.deepLinks?.metaDetailsVideos ?? detailsHref ?? null;
+    const trailerHref = item?.trailerStreams?.[0]?.deepLinks?.player ?? null;
+    const libraryLabel = item?.inLibrary ? t('REMOVE_FROM_LIB') : t('ADD_TO_LIB');
 
     return (
         <div id={id} className={classNames(styles['slide'], { [styles['on']]: active })} role={'tabpanel'} aria-hidden={!active}>
-            <Button className={styles['title']} href={detailsHref ?? undefined} title={item.name}>
-                <Logo className={styles['logo']} logo={item.logo} name={item.name} />
+            <Button className={styles['title']} href={detailsHref ?? undefined} title={item?.name}>
+                <Logo className={styles['logo']} logo={item?.logo} name={item?.name} />
             </Button>
-            <Facts className={styles['facts']} items={[item.releaseInfo || getReleaseYear(item.released), item.runtime]} imdb={imdb}>
+            <Facts className={styles['facts']} items={[item?.releaseInfo || getReleaseYear(item?.released), item?.runtime]} imdb={imdb}>
                 {
                     genres !== null ?
                         <div className={styles['genres']}>{genres}</div>
@@ -45,7 +45,7 @@ const Slide = ({ id, item, active, onToggleLibrary }: Props) => {
                 }
             </Facts>
             {
-                typeof item.description === 'string' && item.description.length > 0 ?
+                typeof item?.description === 'string' && item.description.length > 0 ?
                     <p className={styles['description']}>{item.description}</p>
                     :
                     null
@@ -63,7 +63,7 @@ const Slide = ({ id, item, active, onToggleLibrary }: Props) => {
                 <ToggleButton
                     className={styles['toggle']}
                     variant={'library'}
-                    on={item.inLibrary}
+                    on={!!item?.inLibrary}
                     label={libraryLabel}
                     onClick={() => onToggleLibrary(item)}
                 />

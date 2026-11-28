@@ -25,7 +25,7 @@ const useBoardSpotlight = (profile: Profile, catalogs: BoardCatalog[]) => {
     const [storedReqs, setStoredReqs] = useState(getStoredSpotlightRequests);
 
     const mergedCatalogs = useMemo(() => {
-        if (storedReqs.length <= 3) return catalogs;
+        if (storedReqs.length === 0) return catalogs;
         const indexMap = new Map<string, number>();
         storedReqs.forEach((req, idx) => {
             indexMap.set(getCatalogKey(req), idx);
@@ -75,9 +75,8 @@ const useBoardSpotlight = (profile: Profile, catalogs: BoardCatalog[]) => {
 
     const applyCatalogRequests = useCallback((nextRequests: typeof spotlight.catalogs) => {
         const capped = nextRequests.slice(0, MAX_CATALOGS);
-        const extraToStore = capped.length > 3 ? capped : [];
-        setStoredSpotlightRequests(extraToStore);
-        setStoredReqs(extraToStore);
+        setStoredSpotlightRequests(capped);
+        setStoredReqs(capped);
         update({ catalogs: capped.slice(0, 3) });
     }, [update]);
 
