@@ -11,6 +11,7 @@ const {
     useMoxiProfile,
     resolveAvatarUrl
 } = require('stremio/common/moxiProfiles');
+const { useExtraSpotlightItems } = require('stremio/common/moxiSpotlight');
 const styles = require('./styles');
 
 // Verified high-res trending backdrops and logos from Cinemeta
@@ -144,17 +145,27 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
         return () => { isCancelled = true; };
     }, []);
 
+    const extraSpotlightItems = useExtraSpotlightItems();
+
     // Connect directly to Settings -> Interface -> Board -> Spotlight catalogs when available
     const featuredItems = React.useMemo(() => {
         const spotlightContent = (board.spotlight?.type === 'Ready' && Array.isArray(board.spotlight.content)) ?
             board.spotlight.content :
             [];
-        const withBg = spotlightContent.filter((it) => typeof it.background === 'string' && it.background.length > 0);
+        const combined = [...spotlightContent];
+        const seen = new Set(spotlightContent.map((it) => it?.id).filter(Boolean));
+        extraSpotlightItems.forEach((it) => {
+            if (it?.id && !seen.has(it.id)) {
+                seen.add(it.id);
+                combined.push(it);
+            }
+        });
+        const withBg = combined.filter((it) => typeof it.background === 'string' && it.background.length > 0);
         if (withBg.length > 0) {
             return withBg;
         }
         return catalogItems;
-    }, [board.spotlight, catalogItems]);
+    }, [board.spotlight, extraSpotlightItems, catalogItems]);
 
     // Reset index when Spotlight source updates so backdrop & logo never desync
     React.useEffect(() => {

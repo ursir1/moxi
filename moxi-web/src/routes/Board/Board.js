@@ -15,6 +15,7 @@ const styles = require('./styles');
 const { default: StreamingServerWarning } = require('./StreamingServerWarning');
 const { default: RemoteNotification } = require('stremio/components/RemoteNotification');
 const { useMoxiProfile, getProfileWatchedIds, isKidSafeItem, isFamilySafeItem } = require('stremio/common/moxiProfiles');
+const { useExtraSpotlightItems } = require('stremio/common/moxiSpotlight');
 
 const THRESHOLD = 5;
 
@@ -53,8 +54,17 @@ const Board = () => {
     }), [liveTvContinueWatching.items]);
     const isKid = !!activeProfile?.isKid || activeProfile?.id === 'prof_kids';
     const isFamily = activeProfile?.id === 'prof_family' || activeProfile?.name?.toLowerCase() === 'family';
+    const extraSpotlightItems = useExtraSpotlightItems();
     const spotlightItems = React.useMemo(() => {
-        const raw = board.spotlight?.type === 'Ready' && Array.isArray(board.spotlight.content) ? board.spotlight.content : [];
+        const base = board.spotlight?.type === 'Ready' && Array.isArray(board.spotlight.content) ? board.spotlight.content : [];
+        const raw = [...base];
+        const seen = new Set(base.map((it) => it?.id).filter(Boolean));
+        extraSpotlightItems.forEach((it) => {
+            if (it?.id && !seen.has(it.id)) {
+                seen.add(it.id);
+                raw.push(it);
+            }
+        });
         if (isKid) {
             return raw.filter(isKidSafeItem);
         }
@@ -62,7 +72,7 @@ const Board = () => {
             return raw.filter(isFamilySafeItem);
         }
         return raw;
-    }, [board.spotlight, isKid, isFamily]);
+    }, [board.spotlight, extraSpotlightItems, isKid, isFamily]);
     const spotlightVisible = spotlightItems.length > 0 || board.spotlight?.type === 'Loading';
     const boardCatalogsOffset =
         (spotlightVisible ? 1 : 0) +
