@@ -17,7 +17,6 @@ const MoxiProfileModal = ({ isOpen, onClose }) => {
 
     const [selectedAvatar, setSelectedAvatar] = React.useState(activeProfile?.avatar || 'luffy');
     const [profileName, setProfileName] = React.useState(activeProfile?.name || '');
-    const [isKid, setIsKid] = React.useState(!!activeProfile?.isKid);
     const [avatarCategory, setAvatarCategory] = React.useState('All');
     const fileInputRef = React.useRef(null);
 
@@ -25,7 +24,6 @@ const MoxiProfileModal = ({ isOpen, onClose }) => {
         if (isOpen && activeProfile) {
             setSelectedAvatar(activeProfile.avatar || 'luffy');
             setProfileName(activeProfile.name || '');
-            setIsKid(!!activeProfile.isKid);
             setAvatarCategory('All');
         }
     }, [isOpen, activeProfile]);
@@ -33,7 +31,6 @@ const MoxiProfileModal = ({ isOpen, onClose }) => {
     if (!isOpen || !activeProfile) return null;
 
     const isLocked = !!activeProfile.isLocked;
-    const isKidsLocked = isLocked && activeProfile.id === 'prof_kids';
 
     const filteredAvatars = PRESET_AVATARS.filter((preset) => {
         if (avatarCategory === 'All') return true;
@@ -48,8 +45,7 @@ const MoxiProfileModal = ({ isOpen, onClose }) => {
         saveProfile({
             ...activeProfile,
             name: isLocked ? activeProfile.name : (trimmedName || activeProfile.name),
-            avatar: selectedAvatar,
-            isKid: isKidsLocked ? true : isKid
+            avatar: selectedAvatar
         });
         onClose?.();
     };
@@ -147,25 +143,6 @@ const MoxiProfileModal = ({ isOpen, onClose }) => {
                                     if (!isLocked) setProfileName(e.target.value);
                                 }}
                             />
-                        </div>
-
-                        <div
-                            className={classnames(styles['toggle-row'], {
-                                [styles['disabled']]: isKidsLocked
-                            })}
-                            onClick={() => {
-                                if (!isKidsLocked) setIsKid(!isKid);
-                            }}
-                        >
-                            <div className={styles['toggle-text']}>
-                                <span className={styles['toggle-title']}>Kids Mode</span>
-                                <span className={styles['toggle-desc']}>Age-safe content filters</span>
-                            </div>
-                            <div className={classnames(styles['toggle-switch'], {
-                                [styles['on']]: isKid
-                            })}>
-                                <div className={styles['toggle-knob']} />
-                            </div>
                         </div>
 
                         <button

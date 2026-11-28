@@ -368,7 +368,6 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
                     if (avatarCategory === 'Cartoons') return preset.category === 'Kids & Cartoons';
                     return true;
                 });
-                const isKidsLocked = editingProfile.isLocked && editingProfile.id === 'prof_kids';
                 return (
                     <div
                         className={styles['editor-backdrop']}
@@ -456,26 +455,24 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
                                         />
                                     </div>
 
-                                    <div
-                                        className={classnames(styles['toggle-row'], {
-                                            [styles['disabled']]: isKidsLocked
-                                        })}
-                                        onClick={() => {
-                                            if (!isKidsLocked) {
+                                    {isCreatingNew && (
+                                        <div
+                                            className={styles['toggle-row']}
+                                            onClick={() => {
                                                 setEditingProfile({ ...editingProfile, isKid: !editingProfile.isKid });
-                                            }
-                                        }}
-                                    >
-                                        <div className={styles['toggle-text']}>
-                                            <span className={styles['toggle-title']}>Kids Mode</span>
-                                            <span className={styles['toggle-desc']}>Age-safe content filters</span>
+                                            }}
+                                        >
+                                            <div className={styles['toggle-text']}>
+                                                <span className={styles['toggle-title']}>Kids Mode</span>
+                                                <span className={styles['toggle-desc']}>Age-safe content filters</span>
+                                            </div>
+                                            <div className={classnames(styles['toggle-switch'], {
+                                                [styles['on']]: !!editingProfile.isKid
+                                            })}>
+                                                <div className={styles['toggle-knob']} />
+                                            </div>
                                         </div>
-                                        <div className={classnames(styles['toggle-switch'], {
-                                            [styles['on']]: !!editingProfile.isKid
-                                        })}>
-                                            <div className={styles['toggle-knob']} />
-                                        </div>
-                                    </div>
+                                    )}
 
                                     <button
                                         type="button"
