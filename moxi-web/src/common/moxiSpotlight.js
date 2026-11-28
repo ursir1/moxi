@@ -135,15 +135,19 @@ function useExtraSpotlightItems() {
             if (cancelled) return;
             const merged = [];
             const seen = new Set();
-            lists.forEach((items) => {
-                items.forEach((item) => {
+            const maxLen = Math.max(0, ...lists.map((l) => (Array.isArray(l) ? l.length : 0)));
+            for (let i = 0; i < maxLen; i++) {
+                lists.forEach((items) => {
+                    const item = items[i];
                     if (item?.id && !seen.has(item.id)) {
                         seen.add(item.id);
                         merged.push(item);
                     }
                 });
-            });
+            }
             setExtraItems(merged);
+        }).catch((err) => {
+            console.warn('[useExtraSpotlightItems] fetch error:', err);
         });
         return () => { cancelled = true; };
     }, [version]);

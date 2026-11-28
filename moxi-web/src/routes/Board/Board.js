@@ -73,17 +73,32 @@ const Board = () => {
     }), [liveTvContinueWatching.items]);
     const isKid = !!activeProfile?.isKid || activeProfile?.id === 'prof_kids';
     const isFamily = activeProfile?.id === 'prof_family' || activeProfile?.name?.toLowerCase() === 'family';
+    const MAX_BOARD_SPOTLIGHT = 6;
     const extraSpotlightItems = useExtraSpotlightItems();
     const spotlightItems = React.useMemo(() => {
         const base = board.spotlight?.type === 'Ready' && Array.isArray(board.spotlight.content) ? board.spotlight.content : [];
-        const raw = [...base];
-        const seen = new Set(base.map((it) => it?.id).filter(Boolean));
-        extraSpotlightItems.forEach((it) => {
-            if (it?.id && !seen.has(it.id)) {
-                seen.add(it.id);
-                raw.push(it);
+        const raw = [];
+        const seen = new Set();
+        const baseQueue = [...base];
+        const extraQueue = [...extraSpotlightItems];
+
+        while (raw.length < MAX_BOARD_SPOTLIGHT && (baseQueue.length > 0 || extraQueue.length > 0)) {
+            if (baseQueue.length > 0) {
+                const it = baseQueue.shift();
+                if (it?.id && !seen.has(it.id)) {
+                    seen.add(it.id);
+                    raw.push(it);
+                }
             }
-        });
+            if (raw.length >= MAX_BOARD_SPOTLIGHT) break;
+            if (extraQueue.length > 0) {
+                const it = extraQueue.shift();
+                if (it?.id && !seen.has(it.id)) {
+                    seen.add(it.id);
+                    raw.push(it);
+                }
+            }
+        }
         if (isKid) {
             return raw.filter(isKidSafeItem);
         }
