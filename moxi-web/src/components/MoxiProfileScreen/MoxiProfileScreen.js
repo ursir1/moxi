@@ -7,6 +7,7 @@ const { useProfile } = require('stremio/common');
 const useBoard = require('stremio/routes/Board/useBoard');
 const {
     PRESET_AVATARS,
+    MAX_PROFILES,
     useMoxiProfile,
     resolveAvatarUrl
 } = require('stremio/common/moxiProfiles');
@@ -193,7 +194,10 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
         }, 750);
     };
 
+    const canAddProfile = profiles.length < MAX_PROFILES;
+
     const handleOpenCreateModal = () => {
+        if (!canAddProfile) return;
         setIsCreatingNew(true);
         const nextNum = profiles.length + 1;
         setEditingProfile({
@@ -310,27 +314,29 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
                         );
                     })}
 
-                    {/* Add Profile Squircle Card */}
-                    <div
-                        className={styles['profile-item']}
-                        onClick={handleOpenCreateModal}
-                    >
-                        <div className={classnames(styles['squircle-avatar'], styles['action-squircle'], styles['add-squircle'])}>
-                            <svg
-                                className={styles['add-plus-svg']}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <line x1="12" y1="5" x2="12" y2="19" />
-                                <line x1="5" y1="12" x2="19" y2="12" />
-                            </svg>
+                    {/* Add Profile Squircle Card (max 5 profiles: Kids, Family + 3 others) */}
+                    {canAddProfile && (
+                        <div
+                            className={styles['profile-item']}
+                            onClick={handleOpenCreateModal}
+                        >
+                            <div className={classnames(styles['squircle-avatar'], styles['action-squircle'], styles['add-squircle'])}>
+                                <svg
+                                    className={styles['add-plus-svg']}
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                            </div>
+                            <div className={styles['profile-name']}>Add Profile</div>
                         </div>
-                        <div className={styles['profile-name']}>Add Profile</div>
-                    </div>
+                    )}
                 </div>
 
                 {/* Manage Profiles / Done Pill Button */}

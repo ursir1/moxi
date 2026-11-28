@@ -135,6 +135,7 @@ const STORAGE_ACTIVE_KEY = 'moxi_active_profile_id';
 const STORAGE_WATCHED_PREFIX = 'moxi_profile_watched_';
 const EVENT_NAME = 'moxi-profile-changed';
 const WATCHED_EVENT_NAME = 'moxi-profile-watched-changed';
+const MAX_PROFILES = 5;
 
 function getPrebuiltProfiles(accountName) {
     const primaryName = (typeof accountName === 'string' && accountName.trim().length > 0) ?
@@ -142,12 +143,12 @@ function getPrebuiltProfiles(accountName) {
         'My Profile';
     return [
         {
-            id: 'prof_primary',
-            name: primaryName,
-            avatar: 'luffy',
-            isKid: false,
-            isDefault: true,
-            isLocked: false
+            id: 'prof_kids',
+            name: 'Kids',
+            avatar: 'pikachu',
+            isKid: true,
+            isDefault: false,
+            isLocked: true
         },
         {
             id: 'prof_family',
@@ -158,12 +159,12 @@ function getPrebuiltProfiles(accountName) {
             isLocked: true
         },
         {
-            id: 'prof_kids',
-            name: 'Kids',
-            avatar: 'pikachu',
-            isKid: true,
-            isDefault: false,
-            isLocked: true
+            id: 'prof_primary',
+            name: primaryName,
+            avatar: 'luffy',
+            isKid: false,
+            isDefault: true,
+            isLocked: false
         }
     ];
 }
@@ -222,24 +223,24 @@ function getProfiles() {
                     }
                 });
 
+                if (!kidsProf) {
+                    kidsProf = prebuilt[0];
+                }
                 if (!familyProf) {
                     familyProf = prebuilt[1];
-                    deduped.push(familyProf);
-                }
-                if (!kidsProf) {
-                    kidsProf = prebuilt[2];
-                    deduped.push(kidsProf);
                 }
 
-                if (deduped[0]) {
-                    deduped[0].isDefault = true;
-                    if (deduped[0].avatar === 'pirate_straw' || !deduped[0].avatar) {
-                        deduped[0].avatar = 'luffy';
+                const others = deduped.filter((p) => p.id !== 'prof_kids' && p.id !== 'prof_family').slice(0, MAX_PROFILES - 2);
+                if (others[0]) {
+                    others[0].isDefault = true;
+                    if (others[0].avatar === 'pirate_straw' || !others[0].avatar) {
+                        others[0].avatar = 'luffy';
                     }
                 }
 
-                localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(deduped));
-                return deduped;
+                const ordered = [kidsProf, familyProf, ...others];
+                localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(ordered));
+                return ordered;
             }
         }
     } catch (_e) {
@@ -297,6 +298,9 @@ function saveProfile(profile) {
                 updatedAt: Date.now()
             };
         } else {
+            if (list.length >= MAX_PROFILES) {
+                return;
+            }
             list.push({
                 ...profile,
                 id: profile.id || ('profile_' + Date.now()),
@@ -463,6 +467,7 @@ function useMoxiProfile() {
 
 module.exports = {
     PRESET_AVATARS,
+    MAX_PROFILES,
     getPrebuiltProfiles,
     getProfiles,
     getActiveProfile,
