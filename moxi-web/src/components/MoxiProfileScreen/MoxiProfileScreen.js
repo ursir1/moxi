@@ -144,17 +144,22 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
         return () => { isCancelled = true; };
     }, []);
 
-    // Combine with board spotlight if available
+    // Connect directly to Settings -> Interface -> Board -> Spotlight catalogs when available
     const featuredItems = React.useMemo(() => {
         const spotlightContent = (board.spotlight?.type === 'Ready' && Array.isArray(board.spotlight.content)) ?
             board.spotlight.content :
             [];
         const withBg = spotlightContent.filter((it) => typeof it.background === 'string' && it.background.length > 0);
         if (withBg.length > 0) {
-            return [...withBg, ...catalogItems];
+            return withBg;
         }
         return catalogItems;
     }, [board.spotlight, catalogItems]);
+
+    // Reset index when Spotlight source updates so backdrop & logo never desync
+    React.useEffect(() => {
+        setActiveBackdropIdx(0);
+    }, [board.spotlight]);
 
     // Rotate backdrop every 7 seconds
     React.useEffect(() => {
@@ -165,7 +170,8 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
         return () => clearInterval(timer);
     }, [featuredItems.length]);
 
-    const currentFeatured = featuredItems[activeBackdropIdx] || featuredItems[0];
+    const safeIdx = featuredItems.length > 0 ? (activeBackdropIdx % featuredItems.length) : 0;
+    const currentFeatured = featuredItems[safeIdx] || featuredItems[0];
 
     React.useEffect(() => {
         setLogoFailed(false);

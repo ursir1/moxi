@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useCore } from 'stremio/core';
 
-export const MAX_CATALOGS = 3;
+export const MAX_CATALOGS = 10;
 
 const NUDGE_DURATION = 2400;
 
