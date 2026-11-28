@@ -102,7 +102,7 @@ const MoxiProfileModal = ({ isOpen, onClose }) => {
                                 className={styles['editor-preview-avatar']}
                                 style={{ backgroundImage: `url('${resolveAvatarUrl(selectedAvatar)}')` }}
                             >
-                                {isKid && (
+                                {activeProfile.isKid && (
                                     <div className={styles['kids-badge']}>kids</div>
                                 )}
                             </div>
