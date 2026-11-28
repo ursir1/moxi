@@ -37,7 +37,7 @@ const SpotlightSettings = ({ profile, spotlight: { catalogs: boardCatalogs, pick
     const openerRef = useRef<HTMLElement | null>(null);
     const restoreFocusRef = useRef(false);
     const { selected, catalogs, spotlight } = boardCatalogs;
-    const { enabled, showCatalogRows, picks, isDefault, nudge, toggleEnabled, toggleCatalogRows, toggle, remove, reset } = useBoardSpotlight(profile, catalogs);
+    const { enabled, showCatalogRows, mergedCatalogs, picks, isDefault, nudge, toggleEnabled, toggleCatalogRows, toggle, remove, reset } = useBoardSpotlight(profile, catalogs);
     const off = !enabled;
     const rowsLabel = picks.length > 1 ? t('SETTINGS_SPOTLIGHT_SHOW_ROWS') : t('SETTINGS_SPOTLIGHT_SHOW_ROW');
     const empty = selected !== null && catalogs.length === 0;
@@ -113,7 +113,7 @@ const SpotlightSettings = ({ profile, spotlight: { catalogs: boardCatalogs, pick
                 isMobile ?
                     <CatalogSheet
                         show={pickerOpen}
-                        catalogs={catalogs}
+                        catalogs={mergedCatalogs}
                         empty={empty}
                         picks={picks}
                         isDefault={isDefault}
@@ -127,7 +127,7 @@ const SpotlightSettings = ({ profile, spotlight: { catalogs: boardCatalogs, pick
                     :
                     pickerOpen ?
                         <CatalogPicker
-                            catalogs={catalogs}
+                            catalogs={mergedCatalogs}
                             empty={empty}
                             picks={picks}
                             isDefault={isDefault}

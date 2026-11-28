@@ -44,7 +44,7 @@ const CatalogPicker = ({ catalogs, empty, picks, isDefault, nudge, onToggle, onR
                     :
                     <React.Fragment>
                         <div className={styles['intro']}>
-                            <p className={styles['description']}>{t('SETTINGS_SPOTLIGHT_CATALOGS_DESCRIPTION')}</p>
+                            <p className={styles['description']}>{'Pick up to 10 catalogs for the top of your Board and Profiles backdrop. They take turns, up to 6 titles with artwork.'}</p>
                             <label className={styles['search']}>
                                 <TextInput
                                     className={styles['input']}
