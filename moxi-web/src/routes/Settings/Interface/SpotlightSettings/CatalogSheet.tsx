@@ -64,7 +64,7 @@ const CatalogSheet = ({ show, catalogs, empty, picks, isDefault, nudge, onToggle
                         <CatalogsEmpty />
                         :
                         <React.Fragment>
-                            <p className={styles['description']}>{'Pick up to 10 catalogs for the top of your Board and Profiles backdrop. They take turns, up to 6 titles with artwork.'}</p>
+                            <p className={styles['description']}>{'Pick up to 10 catalogs for the top of your Board and Profiles backdrop. They take turns, up to 10 titles with artwork.'}</p>
                             <div className={styles['search']}>
                                 <Icon name={'search'} />
                                 <TextInput

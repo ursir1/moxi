@@ -86,6 +86,20 @@ function normalizeSpotlightItem(meta) {
     };
 }
 
+function getDailyRotationOffset(catalogKey = '') {
+    const today = new Date();
+    // Daily seed changes every day at midnight local time
+    const startOfYear = new Date(today.getFullYear(), 0, 1);
+    const dayOfYear = Math.floor((today - startOfYear) / (1000 * 60 * 60 * 24));
+    let hash = dayOfYear * 31;
+    const str = String(catalogKey || 'default');
+    for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+    }
+    return Math.abs(hash);
+}
+
 async function fetchExtraCatalogMetas(req) {
     const key = getCatalogKey(req);
     if (!key) return [];
@@ -101,7 +115,7 @@ async function fetchExtraCatalogMetas(req) {
             .filter((m) => m && typeof m.background === 'string' && m.background.length > 0)
             .map(normalizeSpotlightItem)
             .filter(Boolean)
-            .slice(0, 6);
+            .slice(0, 20); // Keep up to 20 items per catalog for rich daily variety
         memoryCache.set(key, normalized);
         return normalized;
     } catch (_e) {
@@ -135,9 +149,16 @@ function useExtraSpotlightItems() {
             if (cancelled) return;
             const merged = [];
             const seen = new Set();
-            const maxLen = Math.max(0, ...lists.map((l) => (Array.isArray(l) ? l.length : 0)));
+            // Rotate each catalog's list by its daily offset so a fresh movie is at index 0 every day
+            const rotatedLists = lists.map((items, idx) => {
+                if (!Array.isArray(items) || items.length <= 1) return items || [];
+                const reqKey = extraReqs[idx] ? getCatalogKey(extraReqs[idx]) : String(idx);
+                const offset = getDailyRotationOffset(reqKey) % items.length;
+                return [...items.slice(offset), ...items.slice(0, offset)];
+            });
+            const maxLen = Math.max(0, ...rotatedLists.map((l) => (Array.isArray(l) ? l.length : 0)));
             for (let i = 0; i < maxLen; i++) {
-                lists.forEach((items) => {
+                rotatedLists.forEach((items) => {
                     const item = items[i];
                     if (item?.id && !seen.has(item.id)) {
                         seen.add(item.id);
@@ -158,6 +179,7 @@ function useExtraSpotlightItems() {
 module.exports = {
     MAX_SPOTLIGHT_CATALOGS,
     getCatalogKey,
+    getDailyRotationOffset,
     getStoredSpotlightRequests,
     setStoredSpotlightRequests,
     useExtraSpotlightItems

@@ -15,7 +15,7 @@ const styles = require('./styles');
 const { default: StreamingServerWarning } = require('./StreamingServerWarning');
 const { default: RemoteNotification } = require('stremio/components/RemoteNotification');
 const { useMoxiProfile, getProfileWatchedIds, isKidSafeItem, isFamilySafeItem } = require('stremio/common/moxiProfiles');
-const { useExtraSpotlightItems } = require('stremio/common/moxiSpotlight');
+const { useExtraSpotlightItems, getDailyRotationOffset } = require('stremio/common/moxiSpotlight');
 
 class SpotlightErrorBoundary extends React.Component {
     constructor(props) {
@@ -73,13 +73,17 @@ const Board = () => {
     }), [liveTvContinueWatching.items]);
     const isKid = !!activeProfile?.isKid || activeProfile?.id === 'prof_kids';
     const isFamily = activeProfile?.id === 'prof_family' || activeProfile?.name?.toLowerCase() === 'family';
-    const MAX_BOARD_SPOTLIGHT = 6;
+    const MAX_BOARD_SPOTLIGHT = 10;
     const extraSpotlightItems = useExtraSpotlightItems();
     const spotlightItems = React.useMemo(() => {
         const base = board.spotlight?.type === 'Ready' && Array.isArray(board.spotlight.content) ? board.spotlight.content : [];
+        const baseOffset = getDailyRotationOffset('base_spotlight');
+        const rotatedBase = base.length > 1
+            ? [...base.slice(baseOffset % base.length), ...base.slice(0, baseOffset % base.length)]
+            : base;
         const raw = [];
         const seen = new Set();
-        const baseQueue = [...base];
+        const baseQueue = [...rotatedBase];
         const extraQueue = [...extraSpotlightItems];
 
         while (raw.length < MAX_BOARD_SPOTLIGHT && (baseQueue.length > 0 || extraQueue.length > 0)) {
