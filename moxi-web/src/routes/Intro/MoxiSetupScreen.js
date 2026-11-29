@@ -72,14 +72,19 @@ const MoxiSetupScreen = ({ onComplete }) => {
 
                         {provider === 'cloudflare' && (
                             <div className={styles['inputs-container']} onClick={(e) => e.stopPropagation()}>
-                                <div className={styles['input-hint']}>
-                                    Deploy a free Cloudflare Worker with a KV namespace and paste your Worker URL below.
-                                </div>
+                                <a
+                                    href="https://github.com/ursir1/moxi/blob/main/docs/cloudflare-sync-guide.md"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles['guide-link']}
+                                >
+                                    📖 Open 3-Minute Cloudflare Setup Guide →
+                                </a>
                                 <div className={styles['input-group']}>
                                     <label>Worker Sync URL</label>
                                     <input
                                         type="url"
-                                        placeholder="https://my-sync.username.workers.dev"
+                                        placeholder="https://moxi-sync.username.workers.dev"
                                         value={cloudflareUrl}
                                         onChange={(e) => setCloudflareUrl(e.target.value)}
                                         autoComplete="off"
@@ -106,9 +111,14 @@ const MoxiSetupScreen = ({ onComplete }) => {
 
                         {provider === 'supabase' && (
                             <div className={styles['inputs-container']} onClick={(e) => e.stopPropagation()}>
-                                <div className={styles['input-hint']}>
-                                    Create a free project at supabase.com, then copy your Project URL and Anon Key from Project Settings → API.
-                                </div>
+                                <a
+                                    href="https://github.com/ursir1/moxi/blob/main/docs/supabase-sync-guide.md"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles['guide-link']}
+                                >
+                                    📖 Open 3-Minute Supabase Setup Guide →
+                                </a>
                                 <div className={styles['input-group']}>
                                     <label>Supabase Project URL</label>
                                     <input
