@@ -7,6 +7,7 @@ import { Group, Row, RowButton } from '../components';
 import getAvatar from '../getAvatar';
 import styles from './Account.less';
 const { useMoxiProfile } = require('stremio/common/moxiProfiles');
+const { getSyncConfig, setSetupCompleted } = require('stremio/common/moxiSync');
 
 type Props = {
     profile: Profile,
@@ -20,6 +21,7 @@ const Account = ({ profile, dataExport }: Props) => {
     const { t } = useTranslation();
     const core = useCore();
     const { activeProfile } = useMoxiProfile();
+    const syncCfg = useMemo(() => getSyncConfig(), []);
 
     const avatar = useMemo(() => getAvatar(profile.auth), [profile.auth, activeProfile]);
 
@@ -63,6 +65,22 @@ const Account = ({ profile, dataExport }: Props) => {
                 </Row>
                 <Row rowId={'moxi_avatar'} label="Custom Avatar" description="Choose from neon avatar presets or upload your own profile photo." stackOnPhone={true}>
                     <RowButton label="Change Avatar" onClick={() => window.dispatchEvent(new CustomEvent('moxi-open-avatar-modal'))} />
+                </Row>
+            </Group>
+            <Group title="Data Privacy & Cloud Sync">
+                <Row
+                    rowId={'moxi_sync_provider'}
+                    label={`Storage: ${syncCfg.provider === 'cloudflare' ? 'Cloudflare KV Sync' : syncCfg.provider === 'supabase' ? 'Supabase Database' : 'Local Offline (Zero-Cloud)'}`}
+                    description="Moxi is decentralized and privacy-first. Change where your profiles and watch history are stored or connect your personal cloud backend."
+                    stackOnPhone={true}
+                >
+                    <RowButton
+                        label="Reconfigure"
+                        onClick={() => {
+                            setSetupCompleted(false);
+                            window.location.hash = '#/intro';
+                        }}
+                    />
                 </Row>
             </Group>
             {

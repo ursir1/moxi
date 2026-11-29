@@ -14,6 +14,8 @@ const CredentialsTextInput = require('./CredentialsTextInput');
 const PasswordResetModal = require('./PasswordResetModal');
 const useFacebookLogin = require('./useFacebookLogin');
 const { default: useAppleLogin } = require('./useAppleLogin');
+const { isSetupCompleted } = require('stremio/common/moxiSync');
+const MoxiSetupScreen = require('./MoxiSetupScreen');
 
 const styles = require('./styles');
 
@@ -24,6 +26,7 @@ const Intro = () => {
     const [queryParams, setQueryParams] = useSearchParams();
     const navigate = useNavigate();
     const core = useCore();
+    const [setupDone, setSetupDone] = React.useState(isSetupCompleted);
     const { t } = useTranslation();
     const routeFocused = useRouteFocused();
     const [startFacebookLogin, stopFacebookLogin] = useFacebookLogin();
@@ -288,6 +291,16 @@ const Intro = () => {
             core.off('error', onCoreError);
         };
     }, [routeFocused]);
+
+    if (!setupDone) {
+        return (
+            <div className={styles['intro-container']}>
+                <div className={styles['background-container']} />
+                <MoxiSetupScreen onComplete={() => setSetupDone(true)} />
+            </div>
+        );
+    }
+
     return (
         <div className={styles['intro-container']}>
             <div className={styles['background-container']} />
