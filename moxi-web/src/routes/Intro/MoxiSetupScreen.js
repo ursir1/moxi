@@ -35,7 +35,7 @@ const MoxiSetupScreen = ({ onComplete }) => {
 
                 <h1 className={styles['title']}>Freedom & Data Privacy</h1>
                 <p className={styles['subtitle']}>
-                    Your watch history, profiles, and favorites belong to you. Moxi is decentralized and does not track or store your viewing habits on central servers. Choose how you want your data saved:
+                    Your watch history, profiles, and favorites belong to you. Moxi never tracks or stores your viewing data on central servers. Choose where your data lives:
                 </p>
 
                 <div className={styles['options-grid']}>
@@ -51,7 +51,7 @@ const MoxiSetupScreen = ({ onComplete }) => {
                             <span className={styles['option-tag']}>Default · 100% Private</span>
                         </div>
                         <div className={styles['option-desc']}>
-                            All 5 profiles, heroes, and watch progress stay exclusively inside this device. No cloud setup needed.
+                            All profiles, heroes, and watch progress stay strictly on this device. No account or cloud setup needed.
                         </div>
                     </div>
 
@@ -67,11 +67,14 @@ const MoxiSetupScreen = ({ onComplete }) => {
                             <span className={styles['option-tag']}>Instant · Free Sync</span>
                         </div>
                         <div className={styles['option-desc']}>
-                            Sync across phone, TV, and PC using your own free personal Cloudflare Worker. Zero hosting cost.
+                            Go with Cloudflare for instant, zero-cost sync across your phone, PC, and TV using your own Cloudflare Worker.
                         </div>
 
                         {provider === 'cloudflare' && (
                             <div className={styles['inputs-container']} onClick={(e) => e.stopPropagation()}>
+                                <div className={styles['input-hint']}>
+                                    Deploy a free Cloudflare Worker with a KV namespace and paste your Worker URL below.
+                                </div>
                                 <div className={styles['input-group']}>
                                     <label>Worker Sync URL</label>
                                     <input
@@ -95,14 +98,17 @@ const MoxiSetupScreen = ({ onComplete }) => {
                             <div className={styles['option-name']}>
                                 <span>🚀 Supabase Database</span>
                             </div>
-                            <span className={styles['option-tag']}>Database · Multi-Device</span>
+                            <span className={styles['option-tag']}>More Options · Auth + DB</span>
                         </div>
                         <div className={styles['option-desc']}>
-                            Connect your own free Supabase cloud project for complete database ownership and cross-device sync.
+                            Go with Supabase for more options — free Postgres database, multi-device sync, plus Facebook & Apple login support.
                         </div>
 
                         {provider === 'supabase' && (
                             <div className={styles['inputs-container']} onClick={(e) => e.stopPropagation()}>
+                                <div className={styles['input-hint']}>
+                                    Create a free project at supabase.com, then copy your Project URL and Anon Key from Project Settings → API.
+                                </div>
                                 <div className={styles['input-group']}>
                                     <label>Supabase Project URL</label>
                                     <input
