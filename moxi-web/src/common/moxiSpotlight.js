@@ -55,6 +55,19 @@ function buildCatalogUrl(req) {
     return `${base}/catalog/${type}/${id}${extra}.json`;
 }
 
+function upgradeBackgroundResolution(url) {
+    if (typeof url !== 'string' || !url) return url;
+    // 1. Metahub: upgrade /background/medium/ or /background/small/ to /background/large/ (1080p Full HD)
+    if (url.includes('images.metahub.space/background/') || url.includes('live.metahub.space/background/')) {
+        return url.replace(/\/background\/(?:medium|small)\//, '/background/large/');
+    }
+    // 2. TMDB: upgrade w500, w780, w1280 to original
+    if (url.includes('image.tmdb.org/t/p/')) {
+        return url.replace(/\/t\/p\/(?:w500|w780|w1280)\//, '/t/p/original/');
+    }
+    return url;
+}
+
 function normalizeSpotlightItem(meta) {
     if (!meta || !meta.id) return null;
     const type = meta.type || 'movie';
@@ -66,7 +79,7 @@ function normalizeSpotlightItem(meta) {
         name: meta.name || '',
         description: meta.description || '',
         logo: meta.logo || null,
-        background: meta.background || null,
+        background: upgradeBackgroundResolution(meta.background) || null,
         poster: meta.poster || null,
         posterShape: meta.posterShape || 'poster',
         releaseInfo: meta.releaseInfo || (meta.year ? String(meta.year) : null),
@@ -180,6 +193,7 @@ module.exports = {
     MAX_SPOTLIGHT_CATALOGS,
     getCatalogKey,
     getDailyRotationOffset,
+    upgradeBackgroundResolution,
     getStoredSpotlightRequests,
     setStoredSpotlightRequests,
     useExtraSpotlightItems

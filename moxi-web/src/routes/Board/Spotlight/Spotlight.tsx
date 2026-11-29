@@ -8,6 +8,7 @@ import Image from 'stremio/components/Image';
 import { useRouteActive } from 'stremio/common/useRouteFocused';
 import useMediaQuery from 'stremio/common/useMediaQuery';
 import screenSizes from 'stremio/common/screen-sizes.less';
+import { upgradeBackgroundResolution } from 'stremio/common/moxiSpotlight';
 import useCarousel from './useCarousel';
 import Slide from './Slide';
 import Pager from './Pager';
@@ -83,7 +84,7 @@ const Spotlight = ({ className, items, sentinelRef }: Props) => {
                     validItems.map((item, slide) => (
                         shown.has(item.id) ?
                             <div key={item.id} className={classNames(styles['backdrop'], { [styles['on']]: slide === index })}>
-                                <Image className={styles['image']} src={item.background ?? undefined} alt={''} renderFallback={renderNothing} />
+                                <Image className={styles['image']} src={upgradeBackgroundResolution(item.background) ?? undefined} alt={''} renderFallback={renderNothing} />
                             </div>
                             :
                             null

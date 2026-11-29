@@ -33,6 +33,7 @@ const { default: usePlayOnDevice } = require('./usePlayOnDevice');
 const { default: useCastDevice } = require('./useCastDevice');
 const { default: useKeyboardSeek } = require('./useKeyboardSeek');
 const { default: usePlaybackSpeedHold } = require('./usePlaybackSpeedHold');
+const { upgradeBackgroundResolution } = require('stremio/common/moxiSpotlight');
 const { default: useStatistics } = require('./useStatistics');
 const useVideo = require('./useVideo');
 const { default: useAudio } = require('./useAudio');
@@ -987,7 +988,7 @@ const Player = () => {
             {
                 !video.state.loaded ?
                     <div className={classnames(styles['layer'], styles['background-layer'])}>
-                        <img className={styles['image']} src={metaItemContent?.background} />
+                        <img className={styles['image']} src={upgradeBackgroundResolution(metaItemContent?.background)} />
                     </div>
                     :
                     null

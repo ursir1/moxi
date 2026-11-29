@@ -6,6 +6,7 @@ import Image from 'stremio/components/Image';
 import ContentRating from 'stremio/components/ContentRating';
 import useMetaLinks from 'stremio/common/useMetaLinks';
 import getReleaseYear from 'stremio/common/getReleaseYear';
+import { upgradeBackgroundResolution } from 'stremio/common/moxiSpotlight';
 import Facts from './Facts';
 import Links from './Links';
 import Actions from './Actions';
@@ -66,7 +67,7 @@ const MetaPreview = ({
             {
                 typeof background === 'string' && background.length > 0 ?
                     <div className={styles['art']} aria-hidden={'true'}>
-                        <Image className={styles['image']} src={background} alt={''} renderFallback={renderNothing} />
+                        <Image className={styles['image']} src={upgradeBackgroundResolution(background)} alt={''} renderFallback={renderNothing} />
                     </div>
                     :
                     null

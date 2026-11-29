@@ -11,7 +11,7 @@ const {
     useMoxiProfile,
     resolveAvatarUrl
 } = require('stremio/common/moxiProfiles');
-const { useExtraSpotlightItems } = require('stremio/common/moxiSpotlight');
+const { useExtraSpotlightItems, upgradeBackgroundResolution } = require('stremio/common/moxiSpotlight');
 const styles = require('./styles');
 
 // Verified high-res trending backdrops and logos from Cinemeta
@@ -19,7 +19,7 @@ const INITIAL_FEATURED_CATALOG = [
     {
         id: 'tt2560140',
         name: 'Attack on Titan',
-        background: 'https://images.metahub.space/background/medium/tt2560140/img',
+        background: 'https://images.metahub.space/background/large/tt2560140/img',
         logo: 'https://images.metahub.space/logo/medium/tt2560140/img',
         releaseInfo: '2013–2023',
         type: 'Animation'
@@ -27,7 +27,7 @@ const INITIAL_FEATURED_CATALOG = [
     {
         id: 'tt15239678',
         name: 'Dune: Part Two',
-        background: 'https://images.metahub.space/background/medium/tt15239678/img',
+        background: 'https://images.metahub.space/background/large/tt15239678/img',
         logo: 'https://images.metahub.space/logo/medium/tt15239678/img',
         releaseInfo: '2024',
         type: 'Movie'
@@ -35,7 +35,7 @@ const INITIAL_FEATURED_CATALOG = [
     {
         id: 'tt7441658',
         name: 'Black Clover',
-        background: 'https://images.metahub.space/background/medium/tt7441658/img',
+        background: 'https://images.metahub.space/background/large/tt7441658/img',
         logo: 'https://images.metahub.space/logo/medium/tt7441658/img',
         releaseInfo: '2017–2026',
         type: 'Animation'
@@ -43,7 +43,7 @@ const INITIAL_FEATURED_CATALOG = [
     {
         id: 'tt11198330',
         name: 'House of the Dragon',
-        background: 'https://images.metahub.space/background/medium/tt11198330/img',
+        background: 'https://images.metahub.space/background/large/tt11198330/img',
         logo: 'https://images.metahub.space/logo/medium/tt11198330/img',
         releaseInfo: '2024',
         type: 'Series'
@@ -51,7 +51,7 @@ const INITIAL_FEATURED_CATALOG = [
     {
         id: 'tt33764258',
         name: 'The Odyssey',
-        background: 'https://images.metahub.space/background/medium/tt33764258/img',
+        background: 'https://images.metahub.space/background/large/tt33764258/img',
         logo: 'https://images.metahub.space/logo/medium/tt33764258/img',
         releaseInfo: '2026',
         type: 'Movie'
@@ -260,8 +260,9 @@ const MoxiProfileScreen = ({ forceVisible = false, onProfileSelected }) => {
         );
     }
 
-    const heroBgStyle = currentFeatured?.background ?
-        { backgroundImage: `url('${currentFeatured.background}')` } :
+    const bgUrl = currentFeatured?.background ? upgradeBackgroundResolution(currentFeatured.background) : null;
+    const heroBgStyle = bgUrl ?
+        { backgroundImage: `url('${bgUrl}')` } :
         { background: 'radial-gradient(ellipse at 50% 25%, #152e1f 0%, #080d0a 75%)' };
 
     return (
