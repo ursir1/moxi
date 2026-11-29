@@ -216,7 +216,7 @@ const Intro = () => {
         });
     }, []);
     const emailOnSubmit = React.useCallback(() => {
-        passwordRef.current.focus();
+        passwordRef.current?.focus();
     }, []);
     const passwordOnChange = React.useCallback((event) => {
         dispatch({
@@ -227,7 +227,7 @@ const Intro = () => {
     }, []);
     const passwordOnSubmit = React.useCallback(() => {
         if (state.form === SIGNUP_FORM) {
-            confirmPasswordRef.current.focus();
+            confirmPasswordRef.current?.focus();
         } else {
             loginWithEmail();
         }
@@ -240,7 +240,7 @@ const Intro = () => {
         });
     }, []);
     const confirmPasswordOnSubmit = React.useCallback(() => {
-        termsRef.current.focus();
+        termsRef.current?.focus();
     }, []);
     const toggleTermsAccepted = React.useCallback(() => {
         dispatch({ type: 'toggle-checkbox', name: 'termsAccepted' });
@@ -262,12 +262,12 @@ const Intro = () => {
     }, [queryParams]);
     React.useEffect(() => {
         if (routeFocused && typeof state.error === 'string' && state.error.length > 0) {
-            errorRef.current.scrollIntoView();
+            if (errorRef.current) errorRef.current.scrollIntoView();
         }
     }, [state.error]);
     React.useEffect(() => {
         if (routeFocused) {
-            emailRef.current.focus();
+            if (emailRef.current) emailRef.current.focus();
         }
     }, [state.form, routeFocused]);
     React.useEffect(() => {
