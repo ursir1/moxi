@@ -72,54 +72,49 @@ const Library = ({ model }) => {
     }, [typeSelect.value, library.selected]);
     return (
         <MainNavBars className={styles['library-container']} route={model}>
-            {
-                profile.auth !== null ?
-                    <div className={styles['library-content']}>
-                        <div className={styles['selectable-inputs-container']}>
-                            <MultiselectMenu {...typeSelect} className={styles['select-input-container']} />
-                            <Chips {...sortChips} className={styles['select-input-container']} />
-                        </div>
-                        {
-                            library.selected === null ?
-                                <DelayedRenderer delay={500}>
-                                    <div className={styles['message-container']}>
-                                        <Image
-                                            className={styles['image']}
-                                            src={require('/assets/images/empty.png')}
-                                            alt={' '}
+            <div className={styles['library-content']}>
+                <div className={styles['selectable-inputs-container']}>
+                    <MultiselectMenu {...typeSelect} className={styles['select-input-container']} />
+                    <Chips {...sortChips} className={styles['select-input-container']} />
+                </div>
+                {
+                    library.selected === null ?
+                        <DelayedRenderer delay={500}>
+                            <div className={styles['message-container']}>
+                                <Image
+                                    className={styles['image']}
+                                    src={require('/assets/images/empty.png')}
+                                    alt={' '}
+                                />
+                                <div className={styles['message-label']}>{model === 'library' ? t('LIBRARY_NOT_LOADED') : t('BOARD_CONTINUE_WATCHING_NOT_LOADED')}</div>
+                            </div>
+                        </DelayedRenderer>
+                        :
+                        library.catalog.length === 0 ?
+                            <div className={styles['message-container']}>
+                                <Image
+                                    className={styles['image']}
+                                    src={require('/assets/images/empty.png')}
+                                    alt={' '}
+                                />
+                                <div className={styles['message-label']}>{model === 'library' ? t('LIBRARY_EMPTY') : t('BOARD_CONTINUE_WATCHING_EMPTY')}</div>
+                            </div>
+                            :
+                            <div ref={scrollContainerRef} className={classnames(styles['meta-items-container'], 'animation-fade-in')} onScroll={onScroll}>
+                                {
+                                    library.catalog.map((libItem, index) => (
+                                        <LibItem
+                                            {...libItem}
+                                            key={index}
+                                            notifications={notifications}
+                                            removable={model === 'library'}
+                                            detailsVideosFirst={model === 'library'}
                                         />
-                                        <div className={styles['message-label']}>{model === 'library' ? t('LIBRARY_NOT_LOADED') : t('BOARD_CONTINUE_WATCHING_NOT_LOADED')}</div>
-                                    </div>
-                                </DelayedRenderer>
-                                :
-                                library.catalog.length === 0 ?
-                                    <div className={styles['message-container']}>
-                                        <Image
-                                            className={styles['image']}
-                                            src={require('/assets/images/empty.png')}
-                                            alt={' '}
-                                        />
-                                        <div className={styles['message-label']}>{model === 'library' ? t('LIBRARY_EMPTY') : t('BOARD_CONTINUE_WATCHING_EMPTY')}</div>
-                                    </div>
-                                    :
-                                    <div ref={scrollContainerRef} className={classnames(styles['meta-items-container'], 'animation-fade-in')} onScroll={onScroll}>
-                                        {
-                                            library.catalog.map((libItem, index) => (
-                                                <LibItem
-                                                    {...libItem}
-                                                    key={index}
-                                                    notifications={notifications}
-                                                    removable={model === 'library'}
-                                                    detailsVideosFirst={model === 'library'}
-                                                />
-                                            ))
-                                        }
-                                    </div>
-                        }
-                    </div>
-                    :
-                    <Placeholder />
-            }
+                                    ))
+                                }
+                            </div>
+                }
+            </div>
         </MainNavBars>
     );
 };

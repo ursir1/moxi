@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { Routes as RRoutes, Route as RRoute, useLocation, useNavigate, useNavigationType, matchPath } from 'react-router';
 import type { Location } from 'react-router';
 import { useProfile } from 'stremio/common';
+import { isSetupCompleted } from 'stremio/common/moxiSync';
 import { supportsViewTransitions } from 'stremio/common/Platform/device';
 import routerPaths from './routerPaths';
 import Route from './Route';
@@ -57,18 +58,19 @@ const Routes = () => {
      * Replaced onRouteChange with following useEffect:
      */
     React.useEffect(() => {
-        // Handle redirect if user logs out
-        if (previousAuthRef.current !== null && profile.auth === null) {
+        // Handle redirect if user logs out of legacy Stremio auth
+        if (previousAuthRef.current !== null && profile.auth === null && !isSetupCompleted()) {
             previousAuthRef.current = profile.auth;
             navigate('/intro', { replace: true });
         }
 
-        // Handle redirect if user is logged in on intro screen
-        if (profile.auth !== null && location.pathname === '/intro') {
+        // Handle redirect if setup is completed and user navigates to /intro
+        const searchParams = new URLSearchParams(location.search);
+        if (location.pathname === '/intro' && isSetupCompleted() && !searchParams.get('reconfigure')) {
             navigate('/', { replace: true });
         }
         previousAuthRef.current = profile.auth;
-    }, [location.pathname, profile.auth]);
+    }, [location.pathname, location.search, profile.auth]);
 
     React.useLayoutEffect(() => {
         const updateViews = () => setViews((currentViews) => getNextViews(currentViews, location));

@@ -292,11 +292,16 @@ const Intro = () => {
         };
     }, [routeFocused]);
 
+    const handleSetupComplete = React.useCallback(() => {
+        setSetupDone(true);
+        navigate('/', { replace: true });
+    }, [navigate]);
+
     if (!setupDone) {
         return (
             <div className={styles['intro-container']}>
                 <div className={styles['background-container']} />
-                <MoxiSetupScreen onComplete={() => setSetupDone(true)} />
+                <MoxiSetupScreen onComplete={handleSetupComplete} />
             </div>
         );
     }

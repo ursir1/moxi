@@ -7,7 +7,7 @@ const { createPath, useLocation, useNavigate } = require('react-router');
 const { useCore } = require('stremio/core');
 const { Routes, useGoBack } = require('stremio-router');
 const { Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
-const { FullscreenProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, CONSTANTS, useBinaryState, useProfile, withCoreSuspender, usePlatform } = require('stremio/common');
+const { FullscreenProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, CONSTANTS, useBinaryState, useProfile, withCoreSuspender, usePlatform, moxiDataBridge } = require('stremio/common');
 const ServicesToaster = require('./ServicesToaster');
 const SearchParamsHandler = require('./SearchParamsHandler');
 const DeepLinkHandler = require('./DeepLinkHandler');
@@ -131,40 +131,47 @@ const App = () => {
 
     React.useEffect(() => {
         const onWindowFocus = () => {
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'PullAddonsFromAPI'
-                }
-            });
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'PullUserFromAPI',
-                    args: {}
-                }
-            });
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'SyncLibraryWithAPI'
-                }
-            });
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'PullNotifications'
-                }
-            });
-            core.transport.dispatch({
-                action: 'Ctx',
-                args: {
-                    action: 'RemoteConfig',
+            if (profile && profile.auth !== null) {
+                core.transport.dispatch({
+                    action: 'Ctx',
                     args: {
-                        action: 'Pull'
+                        action: 'PullAddonsFromAPI'
                     }
+                });
+                core.transport.dispatch({
+                    action: 'Ctx',
+                    args: {
+                        action: 'PullUserFromAPI',
+                        args: {}
+                    }
+                });
+                core.transport.dispatch({
+                    action: 'Ctx',
+                    args: {
+                        action: 'SyncLibraryWithAPI'
+                    }
+                });
+                core.transport.dispatch({
+                    action: 'Ctx',
+                    args: {
+                        action: 'PullNotifications'
+                    }
+                });
+                core.transport.dispatch({
+                    action: 'Ctx',
+                    args: {
+                        action: 'RemoteConfig',
+                        args: {
+                            action: 'Pull'
+                        }
+                    }
+                });
+            } else {
+                // Decentralized Moxi Mode: Sync with user's Cloudflare KV / Supabase, never Stremio API
+                if (moxiDataBridge && typeof moxiDataBridge.pullAndApplyRemote === 'function') {
+                    moxiDataBridge.pullAndApplyRemote();
                 }
-            });
+            }
         };
 
         onWindowFocus();
@@ -173,7 +180,7 @@ const App = () => {
         return () => {
             window.removeEventListener('focus', onWindowFocus);
         };
-    }, [core.transport]);
+    }, [core.transport, profile]);
 
     const prebuiltAddonsCheckedRef = React.useRef(false);
     React.useEffect(() => {

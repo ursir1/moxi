@@ -6,7 +6,22 @@ const SYNC_PROVIDER_KEY = 'moxi_sync_provider';
 const SYNC_CF_URL_KEY = 'moxi_cloudflare_url';
 const SYNC_SB_URL_KEY = 'moxi_supabase_url';
 const SYNC_SB_KEY_KEY = 'moxi_supabase_key';
+const SYNC_ID_KEY = 'moxi_sync_id';
 const SYNC_EVENT = 'moxi-sync-changed';
+
+function getSyncId() {
+    if (typeof window === 'undefined') return 'default_user';
+    try {
+        let id = localStorage.getItem(SYNC_ID_KEY);
+        if (!id || !id.trim()) {
+            id = 'default_user';
+            localStorage.setItem(SYNC_ID_KEY, id);
+        }
+        return id.trim();
+    } catch (_e) {
+        return 'default_user';
+    }
+}
 
 function isSetupCompleted() {
     if (typeof window === 'undefined') return true;
@@ -27,23 +42,27 @@ function setSetupCompleted(completed = true) {
 
 function getSyncConfig() {
     if (typeof window === 'undefined') {
-        return { provider: 'local', cloudflareUrl: '', supabaseUrl: '', supabaseKey: '' };
+        return { provider: 'local', cloudflareUrl: '', supabaseUrl: '', supabaseKey: '', syncId: 'default_user' };
     }
     return {
         provider: localStorage.getItem(SYNC_PROVIDER_KEY) || 'local',
         cloudflareUrl: localStorage.getItem(SYNC_CF_URL_KEY) || '',
         supabaseUrl: localStorage.getItem(SYNC_SB_URL_KEY) || '',
-        supabaseKey: localStorage.getItem(SYNC_SB_KEY_KEY) || ''
+        supabaseKey: localStorage.getItem(SYNC_SB_KEY_KEY) || '',
+        syncId: getSyncId()
     };
 }
 
-function saveSyncConfig({ provider = 'local', cloudflareUrl = '', supabaseUrl = '', supabaseKey = '' }) {
+function saveSyncConfig({ provider = 'local', cloudflareUrl = '', supabaseUrl = '', supabaseKey = '', syncId = '' }) {
     if (typeof window === 'undefined') return;
     try {
         localStorage.setItem(SYNC_PROVIDER_KEY, provider);
         localStorage.setItem(SYNC_CF_URL_KEY, String(cloudflareUrl).trim());
         localStorage.setItem(SYNC_SB_URL_KEY, String(supabaseUrl).trim());
         localStorage.setItem(SYNC_SB_KEY_KEY, String(supabaseKey).trim());
+        if (syncId && syncId.trim()) {
+            localStorage.setItem(SYNC_ID_KEY, String(syncId).trim());
+        }
         localStorage.setItem(SYNC_SETUP_KEY, 'true');
         window.dispatchEvent(new CustomEvent(SYNC_EVENT));
     } catch (_e) {}
@@ -122,6 +141,7 @@ module.exports = {
     setSetupCompleted,
     getSyncConfig,
     saveSyncConfig,
+    getSyncId,
     pullRemoteSync,
     pushRemoteSync
 };

@@ -11,6 +11,7 @@ const { Button } = require('stremio/components');
 const { useFullscreen } = require('stremio/common/Fullscreen');
 const useProfile = require('stremio/common/useProfile');
 const { useMoxiProfile, resolveAvatarUrl } = require('stremio/common/moxiProfiles');
+const { getSyncConfig } = require('stremio/common/moxiSync');
 const usePWA = require('stremio/common/usePWA');
 const { default: useInstallPrompt } = require('stremio/common/useInstallPrompt');
 const { default: usePlayUrl } = require('stremio/common/usePlayUrl');
@@ -60,10 +61,11 @@ const NavMenuContent = ({ onClick }) => {
             console.error(e);
         }
     }, [handlePlayUrl]);
+    const syncCfg = React.useMemo(() => getSyncConfig(), []);
     const handleAuth = React.useCallback(() => {
         return profile.auth !== null
             ? logoutButtonOnClick()
-            : navigate('/intro');
+            : navigate('/settings/account');
     }, [profile.auth, logoutButtonOnClick, navigate]);
 
     const activeAvatar = React.useMemo(() => {
@@ -94,11 +96,11 @@ const NavMenuContent = ({ onClick }) => {
                             {activeProfile?.name || 'Primary Profile'}
                         </div>
                         <div style={{ fontSize: '0.75rem', color: '#9ca3af', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}
+                            {profile.auth === null ? (syncCfg.provider === 'local' ? 'Local Mode' : `${syncCfg.provider.toUpperCase()} Sync`) : profile.auth.user.email}
                         </div>
                     </div>
-                    <Button className={styles['logout-button-container']} title={profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')} onClick={handleAuth}>
-                        <div className={styles['logout-label']}>{profile.auth === null ? `${t('LOG_IN')} / ${t('SIGN_UP')}` : t('LOG_OUT')}</div>
+                    <Button className={styles['logout-button-container']} title={profile.auth === null ? 'Sync Settings' : t('LOG_OUT')} onClick={handleAuth}>
+                        <div className={styles['logout-label']}>{profile.auth === null ? 'Sync' : t('LOG_OUT')}</div>
                     </Button>
                 </div>
             </div>

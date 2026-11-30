@@ -32,6 +32,8 @@ const useTranslate = require('./useTranslate');
 const { default: useOrientation } = require('./useOrientation');
 const { default: useMediaQuery } = require('./useMediaQuery');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
+const moxiSync = require('./moxiSync');
+const moxiDataBridge = require('./moxiDataBridge');
 
 module.exports = {
     FileDropProvider,
@@ -80,4 +82,6 @@ module.exports = {
     useOrientation,
     useMediaQuery,
     useLanguageSorting,
+    moxiSync,
+    moxiDataBridge
 };

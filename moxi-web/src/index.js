@@ -20,9 +20,14 @@ const stremioTranslations = require('stremio-translations');
 const App = require('./App');
 const { default: WebUpdateScreen } = require('./App/WebUpdateScreen');
 const { CoreProvider } = require('./core');
-const { FileDropProvider, PlatformProvider } = require('./common');
+const { FileDropProvider, PlatformProvider, moxiDataBridge } = require('./common');
 const { WindowFocusedProvider } = require('./common/useRouteFocused');
 const { name: os } = require('./common/Platform/device');
+
+// Initialize Moxi Decentralized Data Bridge (Syncs library, addons, and watch progress)
+if (moxiDataBridge && typeof moxiDataBridge.initMoxiDataBridge === 'function') {
+    moxiDataBridge.initMoxiDataBridge();
+}
 
 const translations = Object.fromEntries(Object.entries(stremioTranslations()).map(([key, value]) => [key, {
     translation: {

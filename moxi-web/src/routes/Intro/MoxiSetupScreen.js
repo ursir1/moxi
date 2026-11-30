@@ -10,6 +10,7 @@ const MoxiSetupScreen = ({ onComplete }) => {
     const [cloudflareUrl, setCloudflareUrl] = React.useState(initialConfig.cloudflareUrl || '');
     const [supabaseUrl, setSupabaseUrl] = React.useState(initialConfig.supabaseUrl || '');
     const [supabaseKey, setSupabaseKey] = React.useState(initialConfig.supabaseKey || '');
+    const [syncId, setSyncId] = React.useState(initialConfig.syncId || 'default_user');
 
     const handleSaveAndContinue = (e) => {
         e?.preventDefault();
@@ -17,7 +18,8 @@ const MoxiSetupScreen = ({ onComplete }) => {
             provider,
             cloudflareUrl,
             supabaseUrl,
-            supabaseKey
+            supabaseKey,
+            syncId: (syncId && syncId.trim()) ? syncId.trim() : 'default_user'
         });
         onComplete?.();
     };
@@ -30,12 +32,12 @@ const MoxiSetupScreen = ({ onComplete }) => {
                 </div>
 
                 <div className={styles['badge-pill']}>
-                    <span>🛡️ Privacy-First Streaming</span>
+                    <span>🛡️ Decentralized & Private</span>
                 </div>
 
                 <h1 className={styles['title']}>Freedom & Data Privacy</h1>
                 <p className={styles['subtitle']}>
-                    Your watch history, profiles, and favorites belong to you. Moxi never tracks or stores your viewing data on central servers. Choose where your data lives:
+                    Your library, addons, watch progress, and profiles belong strictly to you. Moxi operates completely decentralized without tracking servers. Choose where your data lives:
                 </p>
 
                 <div className={styles['options-grid']}>
@@ -51,7 +53,7 @@ const MoxiSetupScreen = ({ onComplete }) => {
                             <span className={styles['option-tag']}>Default · 100% Private</span>
                         </div>
                         <div className={styles['option-desc']}>
-                            All profiles, heroes, and watch progress stay strictly on this device. No account or cloud setup needed.
+                            All addons, library, watch progress, and profiles stay on this device. Zero accounts, zero cloud setup, instant access.
                         </div>
                     </div>
 
@@ -67,7 +69,7 @@ const MoxiSetupScreen = ({ onComplete }) => {
                             <span className={styles['option-tag']}>Instant · Free Sync</span>
                         </div>
                         <div className={styles['option-desc']}>
-                            Go with Cloudflare for instant, zero-cost sync across your phone, PC, and TV using your own Cloudflare Worker.
+                            Sync all your addons, library, and watch progress across your phone, PC, and TV using your own Cloudflare Worker.
                         </div>
 
                         {provider === 'cloudflare' && (
@@ -90,6 +92,16 @@ const MoxiSetupScreen = ({ onComplete }) => {
                                         autoComplete="off"
                                     />
                                 </div>
+                                <div className={styles['input-group']}>
+                                    <label>Sync ID / Profile Key (share with your other devices)</label>
+                                    <input
+                                        type="text"
+                                        placeholder="default_user"
+                                        value={syncId}
+                                        onChange={(e) => setSyncId(e.target.value)}
+                                        autoComplete="off"
+                                    />
+                                </div>
                             </div>
                         )}
                     </div>
@@ -103,10 +115,10 @@ const MoxiSetupScreen = ({ onComplete }) => {
                             <div className={styles['option-name']}>
                                 <span>🚀 Supabase Database</span>
                             </div>
-                            <span className={styles['option-tag']}>More Options · Auth + DB</span>
+                            <span className={styles['option-tag']}>Custom DB · Free</span>
                         </div>
                         <div className={styles['option-desc']}>
-                            Go with Supabase for more options — free Postgres database, multi-device sync, plus Facebook & Apple login support.
+                            Store and sync everything to your personal Postgres database on Supabase with zero central tracking.
                         </div>
 
                         {provider === 'supabase' && (
@@ -139,17 +151,27 @@ const MoxiSetupScreen = ({ onComplete }) => {
                                         autoComplete="off"
                                     />
                                 </div>
+                                <div className={styles['input-group']}>
+                                    <label>Sync ID / User Key</label>
+                                    <input
+                                        type="text"
+                                        placeholder="default_user"
+                                        value={syncId}
+                                        onChange={(e) => setSyncId(e.target.value)}
+                                        autoComplete="off"
+                                    />
+                                </div>
                             </div>
                         )}
                     </div>
                 </div>
 
                 <button className={styles['continue-btn']} onClick={handleSaveAndContinue}>
-                    Continue to Login →
+                    Start Watching →
                 </button>
 
                 <div className={styles['footer-note']}>
-                    <span>⚙️ You can change or reconfigure your cloud storage anytime in Settings.</span>
+                    <span>⚙️ You can change or reconfigure your cloud sync anytime in Settings.</span>
                 </div>
             </div>
         </div>

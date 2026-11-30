@@ -44,18 +44,28 @@ const Account = ({ profile, dataExport }: Props) => {
                             {activeProfile?.name || 'Primary Profile'}
                         </div>
                         <div style={{ fontSize: '0.85rem', color: '#9ca3af' }}>
-                            {profile.auth === null ? t('ANONYMOUS_USER') : profile.auth.user.email}
+                            {profile.auth === null ? (syncCfg.provider === 'local' ? 'Local Offline Mode (100% Private)' : `Sync: ${syncCfg.provider.toUpperCase()} (${syncCfg.syncId || 'default_user'})`) : profile.auth.user.email}
                         </div>
                         {
                             profile.auth === null &&
-                                <div className={styles['hint']}>{t('SETTINGS_ACCOUNT_GUEST_HINT')}</div>
+                                <div className={styles['hint']}>
+                                    {syncCfg.provider === 'local'
+                                        ? 'All library, addons, and watch progress stay on this device.'
+                                        : 'All library, addons, and watch progress sync automatically with your cloud.'}
+                                </div>
                         }
                     </div>
                     {
                         profile.auth !== null ?
                             <RowButton icon={'exit'} label={t('LOG_OUT')} onClick={onLogout} />
                             :
-                            <RowButton variant={'primary'} label={`${t('LOG_IN')} / ${t('SIGN_UP')}`} href={'#/intro'} />
+                            <RowButton
+                                label="Reconfigure Sync"
+                                onClick={() => {
+                                    setSetupCompleted(false);
+                                    window.location.hash = '#/intro?reconfigure=true';
+                                }}
+                            />
                     }
                 </div>
             </Group>

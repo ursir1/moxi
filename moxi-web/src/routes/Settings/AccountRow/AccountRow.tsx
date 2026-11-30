@@ -8,6 +8,8 @@ import { Button } from 'stremio/components';
 import { PAGES } from '../constants';
 import getAvatar from '../getAvatar';
 import styles from './AccountRow.less';
+const { useMoxiProfile } = require('stremio/common/moxiProfiles');
+const { getSyncConfig } = require('stremio/common/moxiSync');
 
 type Props = {
     className?: string,
@@ -19,20 +21,21 @@ type Props = {
 
 const AccountRow = ({ className, profile, card, selected, onClick }: Props) => {
     const { t } = useTranslation();
+    const { activeProfile } = useMoxiProfile();
+    const syncCfg = useMemo(() => getSyncConfig(), []);
 
-    const avatar = useMemo(() => getAvatar(profile.auth), [profile.auth]);
-    const guest = profile.auth === null;
-    const title = profile.auth === null ? t('SETTINGS_ACCOUNT_GUEST') : t('ACCOUNT');
-    const caption = profile.auth === null ? t('SETTINGS_ACCOUNT_LOG_IN_SIGN_UP') : profile.auth.user.email;
+    const avatar = useMemo(() => getAvatar(profile.auth), [profile.auth, activeProfile]);
+    const title = activeProfile?.name || (profile.auth === null ? 'Moxi Profile' : t('ACCOUNT'));
+    const caption = profile.auth === null ? (syncCfg.provider === 'local' ? 'Local Mode' : `${syncCfg.provider.toUpperCase()} Sync`) : profile.auth.user.email;
 
     return (
         <Button
             className={classNames(className, styles['account-row'], { [styles['card']]: card, [styles['selected']]: selected })}
-            href={guest ? '#/intro' : `#/settings/${PAGES.ACCOUNT}`}
-            title={profile.auth === null ? title : profile.auth.user.email}
-            data-page={guest ? undefined : PAGES.ACCOUNT}
+            href={`#/settings/${PAGES.ACCOUNT}`}
+            title={title}
+            data-page={PAGES.ACCOUNT}
             aria-current={selected ? 'page' : undefined}
-            onClick={guest ? undefined : onClick}
+            onClick={onClick}
         >
             <div className={styles['avatar']} style={{ backgroundImage: avatar }} />
             <div className={styles['text']}>
