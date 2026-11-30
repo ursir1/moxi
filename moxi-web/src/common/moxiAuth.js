@@ -65,12 +65,18 @@ async function moxiRegister(email, password) {
 
     if (config.provider === 'cloudflare' && config.cloudflareUrl) {
         try {
-            const res = await fetch(config.cloudflareUrl, {
+            const res = await fetch(config.cloudflareUrl.trim(), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'register', email: cleanEmail, password })
             });
-            const json = await res.json();
+            const rawText = await res.text();
+            let json = {};
+            try {
+                json = rawText ? JSON.parse(rawText) : {};
+            } catch (_) {
+                json = { error: rawText || 'Cloudflare Worker returned an unexpected non-JSON response.' };
+            }
             if (!res.ok || json.error) {
                 return { success: false, error: json.error || 'Sign up failed.' };
             }
@@ -127,12 +133,18 @@ async function moxiLogin(email, password) {
 
     if (config.provider === 'cloudflare' && config.cloudflareUrl) {
         try {
-            const res = await fetch(config.cloudflareUrl, {
+            const res = await fetch(config.cloudflareUrl.trim(), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'login', email: cleanEmail, password })
             });
-            const json = await res.json();
+            const rawText = await res.text();
+            let json = {};
+            try {
+                json = rawText ? JSON.parse(rawText) : {};
+            } catch (_) {
+                json = { error: rawText || 'Cloudflare Worker returned an unexpected non-JSON response.' };
+            }
             if (!res.ok || json.error) {
                 return { success: false, error: json.error || 'Login failed.' };
             }

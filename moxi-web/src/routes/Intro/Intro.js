@@ -15,8 +15,8 @@ const PasswordResetModal = require('./PasswordResetModal');
 const useFacebookLogin = require('./useFacebookLogin');
 const { default: useAppleLogin } = require('./useAppleLogin');
 const { isSetupCompleted } = require('stremio/common/moxiSync');
+const { moxiLogin, moxiRegister } = require('stremio/common/moxiAuth');
 const MoxiSetupScreen = require('./MoxiSetupScreen');
-const MoxiAuthForm = require('./MoxiAuthForm');
 
 const styles = require('./styles');
 
@@ -140,7 +140,7 @@ const Intro = () => {
         stopAppleLogin();
         closeLoaderModal();
     }, [stopFacebookLogin, stopAppleLogin, closeLoaderModal]);
-    const loginWithEmail = React.useCallback(() => {
+    const loginWithEmail = React.useCallback(async () => {
         if (typeof state.email !== 'string' || state.email.length === 0 || !emailRef.current.validity.valid) {
             dispatch({ type: 'error', error: t('INVALID_EMAIL') });
             return;
@@ -150,26 +150,30 @@ const Intro = () => {
             return;
         }
         openLoaderModal();
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: {
-                action: 'Authenticate',
-                args: {
-                    type: 'Login',
-                    email: state.email,
-                    password: state.password
-                }
+        try {
+            const res = await moxiLogin(state.email, state.password);
+            closeLoaderModal();
+            if (res.success) {
+                navigate('/');
+            } else {
+                dispatch({ type: 'error', error: res.error || t('INVALID_CREDENTIALS') });
             }
-        });
-    }, [state.email, state.password]);
-    const loginAsGuest = React.useCallback(() => {
+        } catch (err) {
+            closeLoaderModal();
+            dispatch({ type: 'error', error: err.message || 'Login failed' });
+        }
+    }, [state.email, state.password, openLoaderModal, closeLoaderModal, navigate, t]);
+
+    const loginAsGuest = React.useCallback(async () => {
         if (!state.termsAccepted) {
             dispatch({ type: 'error', error: t('MUST_ACCEPT_TERMS') });
             return;
         }
+        await moxiLogin('guest@local', 'guest');
         navigate('/');
-    }, [state.termsAccepted]);
-    const signup = React.useCallback(() => {
+    }, [state.termsAccepted, navigate]);
+
+    const signup = React.useCallback(async () => {
         if (typeof state.email !== 'string' || state.email.length === 0 || !emailRef.current.validity.valid) {
             dispatch({ type: 'error', error: t('INVALID_EMAIL') });
             return;
@@ -191,24 +195,19 @@ const Intro = () => {
             return;
         }
         openLoaderModal();
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: {
-                action: 'Authenticate',
-                args: {
-                    type: 'Register',
-                    email: state.email,
-                    password: state.password,
-                    gdpr_consent: {
-                        tos: state.termsAccepted,
-                        privacy: state.privacyPolicyAccepted,
-                        marketing: state.marketingAccepted,
-                        from: 'web'
-                    }
-                }
+        try {
+            const res = await moxiRegister(state.email, state.password);
+            closeLoaderModal();
+            if (res.success) {
+                navigate('/');
+            } else {
+                dispatch({ type: 'error', error: res.error || 'Registration failed' });
             }
-        });
-    }, [state.email, state.password, state.confirmPassword, state.termsAccepted, state.privacyPolicyAccepted, state.marketingAccepted]);
+        } catch (err) {
+            closeLoaderModal();
+            dispatch({ type: 'error', error: err.message || 'Registration failed' });
+        }
+    }, [state.email, state.password, state.confirmPassword, state.termsAccepted, state.privacyPolicyAccepted, openLoaderModal, closeLoaderModal, navigate, t]);
     const emailOnChange = React.useCallback((event) => {
         dispatch({
             type: 'change-credentials',
@@ -301,16 +300,6 @@ const Intro = () => {
             </div>
         );
     }
-
-    return (
-        <div className={styles['intro-container']}>
-            <div className={styles['background-container']} />
-            <MoxiAuthForm
-                onSuccess={() => navigate('/', { replace: true })}
-                onReconfigure={() => setSetupDone(false)}
-            />
-        </div>
-    );
 
     return (
         <div className={styles['intro-container']}>
@@ -429,6 +418,9 @@ const Intro = () => {
                             :
                             null
                     }
+                    <Button className={classnames(styles['form-button'], styles['guest-login-button'])} onClick={() => setSetupDone(false)}>
+                        <div className={styles['label']}>⚙️ Reconfigure Storage</div>
+                    </Button>
                 </div>
             </div>
             {
