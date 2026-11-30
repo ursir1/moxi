@@ -170,90 +170,55 @@ function getPrebuiltProfiles(accountName) {
 }
 
 function getProfiles() {
-    const prebuilt = getPrebuiltProfiles();
-    if (typeof window === 'undefined') return prebuilt;
+    if (typeof window === 'undefined') return [];
     try {
         const raw = localStorage.getItem(STORAGE_PROFILES_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-                // Filter out any stale dummy names from initial demos
-                const cleaned = parsed.filter((p) => p.name !== 'Khadar' && p.name !== 'Malik Oskar' && p.name !== 'Faiza' && p.id !== 'prof_khadar' && p.id !== 'prof_malik' && p.id !== 'prof_faiza');
-
-                // Migrate any legacy placeholder avatars to iconic character artwork
-                cleaned.forEach((p) => {
+                // Migrate any legacy placeholder avatars
+                parsed.forEach((p) => {
                     if (LEGACY_AVATAR_MIGRATION[p.avatar]) {
                         p.avatar = LEGACY_AVATAR_MIGRATION[p.avatar];
                     }
                 });
-
-                // Ensure deduplication of Family and Kids profiles (case-insensitive)
-                const deduped = [];
-                let familyProf = null;
-                let kidsProf = null;
-
-                cleaned.forEach((p) => {
-                    const normName = (typeof p.name === 'string') ? p.name.trim().toLowerCase() : '';
-                    if (p.id === 'prof_family' || normName === 'family') {
-                        if (!familyProf) {
-                            familyProf = {
-                                ...p,
-                                id: 'prof_family',
-                                name: 'Family',
-                                isKid: false,
-                                isLocked: true,
-                                avatar: (p.avatar && p.avatar !== 'gold_crown') ? p.avatar : 'spiderman'
-                            };
-                            deduped.push(familyProf);
-                        }
-                    } else if (p.id === 'prof_kids' || normName === 'kids') {
-                        if (!kidsProf) {
-                            kidsProf = {
-                                ...p,
-                                id: 'prof_kids',
-                                name: 'Kids',
-                                isKid: true,
-                                isLocked: true,
-                                avatar: (p.avatar && p.avatar !== 'kids_purple') ? p.avatar : 'pikachu'
-                            };
-                            deduped.push(kidsProf);
-                        }
-                    } else {
-                        deduped.push(p);
-                    }
-                });
-
-                if (!kidsProf) {
-                    kidsProf = prebuilt[0];
-                }
-                if (!familyProf) {
-                    familyProf = prebuilt[1];
-                }
-
-                const others = deduped.filter((p) => p.id !== 'prof_kids' && p.id !== 'prof_family').slice(0, MAX_PROFILES - 2);
-                if (others[0]) {
-                    others[0].isDefault = true;
-                    if (others[0].avatar === 'pirate_straw' || !others[0].avatar) {
-                        others[0].avatar = 'luffy';
-                    }
-                }
-
-                const ordered = [kidsProf, familyProf, ...others];
-                localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(ordered));
-                return ordered;
+                return parsed;
             }
         }
     } catch (_e) {
         // fallback
     }
 
+    // If no profiles exist, create one initial profile for the current account
+    let accountName = 'My Profile';
     try {
-        localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(prebuilt));
-        localStorage.setItem(STORAGE_ACTIVE_KEY, prebuilt[0].id);
-    } catch (_e) {
-        // quota exceeded
-    }
-    return prebuilt;
+        const authRaw = localStorage.getItem('moxi_auth_user');
+        if (authRaw) {
+            const authObj = JSON.parse(authRaw);
+            if (authObj && authObj.email) {
+                const handle = authObj.email.split('@')[0];
+                accountName = handle.charAt(0).toUpperCase() + handle.slice(1);
+            }
+        }
+    } catch (_) {}
+
+    const defaultProfile = [
+        {
+            id: 'prof_' + Date.now(),
+            name: accountName,
+            avatar: 'luffy',
+            isKid: false,
+            isDefault: true,
+            isLocked: false
+        }
+    ];
+
+    try {
+        localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(defaultProfile));
+        localStorage.setItem(STORAGE_ACTIVE_KEY, defaultProfile[0].id);
+    } catch (_e) {}
+
+    return defaultProfile;
 }
 
 function getActiveProfile() {

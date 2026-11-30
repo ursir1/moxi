@@ -11,6 +11,7 @@ const SYNCED_KEYS = [
     'library_recent',
     'profile',
     'moxi_profiles',
+    'moxi_active_profile_id',
     'moxi_active_profile',
     'moxi_hero_items',
     'moxi_watched_ids',
@@ -138,6 +139,18 @@ function initMoxiDataBridge() {
 
     // Listen for manual sync triggers
     window.addEventListener('moxi-sync-changed', () => {
+        pullAndApplyRemote();
+    });
+
+    // Listen for profile changes to push to cloud
+    window.addEventListener('moxi-profile-changed', () => {
+        if (!isApplyingRemote) {
+            schedulePush(1000);
+        }
+    });
+
+    // Listen for user auth change (log in / account switch)
+    window.addEventListener('moxi-auth-changed', () => {
         pullAndApplyRemote();
     });
 }

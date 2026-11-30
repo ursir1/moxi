@@ -11,6 +11,7 @@ const DATA_KEYS = [
     'library_recent',
     'profile',
     'moxi_profiles',
+    'moxi_active_profile_id',
     'moxi_active_profile',
     'moxi_hero_items',
     'moxi_watched_ids',
@@ -40,6 +41,7 @@ function applyUserData(data) {
                 localStorage.setItem(key, val);
             }
         }
+        window.dispatchEvent(new CustomEvent('moxi-profile-changed'));
     } catch (e) {
         console.warn('[moxiAuth] applyUserData error:', e);
     }
@@ -50,6 +52,17 @@ function clearUserData() {
         for (const key of DATA_KEYS) {
             localStorage.removeItem(key);
         }
+        const dynamicKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && (k.startsWith('moxi_profile_watched_') || k.startsWith('moxi_hero_'))) {
+                dynamicKeys.push(k);
+            }
+        }
+        for (const k of dynamicKeys) {
+            localStorage.removeItem(k);
+        }
+        window.dispatchEvent(new CustomEvent('moxi-profile-changed'));
     } catch (e) {
         console.warn('[moxiAuth] clearUserData error:', e);
     }
@@ -82,9 +95,40 @@ async function moxiRegister(email, password) {
                 return { success: false, error: json.error || (res.status === 404 ? `Worker not found at ${targetUrl}` : `Sign up failed (${res.status})`) };
             }
             clearUserData();
+            const defaultName = cleanEmail.split('@')[0];
+            const capitalName = defaultName.charAt(0).toUpperCase() + defaultName.slice(1);
+            const initialProfiles = [
+                {
+                    id: 'prof_' + Date.now(),
+                    name: capitalName,
+                    avatar: 'luffy',
+                    isKid: false,
+                    isDefault: true,
+                    isLocked: false
+                }
+            ];
+            localStorage.setItem('moxi_profiles', JSON.stringify(initialProfiles));
+            localStorage.setItem('moxi_active_profile_id', initialProfiles[0].id);
+
+            // Save initial snapshot to cloud
+            try {
+                await fetch(targetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: cleanEmail,
+                        data: {
+                            moxi_profiles: initialProfiles,
+                            moxi_active_profile_id: initialProfiles[0].id
+                        }
+                    })
+                });
+            } catch (_) {}
+
             const userObj = { email: cleanEmail, provider: 'cloudflare' };
             localStorage.setItem(MOXI_AUTH_USER_KEY, JSON.stringify(userObj));
             window.dispatchEvent(new CustomEvent(MOXI_AUTH_EVENT, { detail: userObj }));
+            window.dispatchEvent(new CustomEvent('moxi-profile-changed'));
             return { success: true, user: userObj };
         } catch (err) {
             return { success: false, error: 'Could not connect to your Cloudflare Worker: ' + err.message };
@@ -118,9 +162,25 @@ async function moxiRegister(email, password) {
 
     // Local Mode
     clearUserData();
+    const defaultName = cleanEmail.includes('@') ? cleanEmail.split('@')[0] : cleanEmail;
+    const capitalName = defaultName.charAt(0).toUpperCase() + defaultName.slice(1);
+    const initialProfiles = [
+        {
+            id: 'prof_' + Date.now(),
+            name: capitalName,
+            avatar: 'luffy',
+            isKid: false,
+            isDefault: true,
+            isLocked: false
+        }
+    ];
+    localStorage.setItem('moxi_profiles', JSON.stringify(initialProfiles));
+    localStorage.setItem('moxi_active_profile_id', initialProfiles[0].id);
+
     const userObj = { email: cleanEmail, provider: 'local' };
     localStorage.setItem(MOXI_AUTH_USER_KEY, JSON.stringify(userObj));
     window.dispatchEvent(new CustomEvent(MOXI_AUTH_EVENT, { detail: userObj }));
+    window.dispatchEvent(new CustomEvent('moxi-profile-changed'));
     return { success: true, user: userObj };
 }
 
