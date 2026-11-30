@@ -18,6 +18,13 @@ const DATA_KEYS = [
     'search_history'
 ];
 
+function isDataKey(key) {
+    if (!key || typeof key !== 'string') return false;
+    return DATA_KEYS.includes(key) ||
+        key.startsWith('moxi_profile_watched_') ||
+        key.startsWith('moxi_hero_');
+}
+
 function getMoxiUser() {
     if (typeof window === 'undefined') return null;
     try {
@@ -35,8 +42,8 @@ function isMoxiAuthenticated() {
 function applyUserData(data) {
     if (!data || typeof data !== 'object') return;
     try {
-        for (const key of DATA_KEYS) {
-            if (data[key] !== undefined && data[key] !== null) {
+        for (const key of Object.keys(data)) {
+            if (isDataKey(key) && data[key] !== undefined && data[key] !== null) {
                 const val = typeof data[key] === 'object' ? JSON.stringify(data[key]) : String(data[key]);
                 localStorage.setItem(key, val);
             }

@@ -18,10 +18,17 @@ const SYNCED_KEYS = [
     'search_history'
 ];
 
+function isSyncedKey(key) {
+    if (!key || typeof key !== 'string') return false;
+    return SYNCED_KEYS.includes(key) ||
+        key.startsWith('moxi_profile_watched_') ||
+        key.startsWith('moxi_hero_');
+}
+
 let pushTimer = null;
 let isApplyingRemote = false;
 
-function schedulePush(delay = 1800) {
+function schedulePush(delay = 1500) {
     if (isApplyingRemote) return;
     const config = getSyncConfig();
     if (config.provider === 'local') return;
@@ -32,17 +39,22 @@ function schedulePush(delay = 1800) {
             const authUser = getMoxiUser();
             const syncId = (authUser && authUser.email) ? authUser.email : getSyncId();
             const snapshot = {};
-            for (const key of SYNCED_KEYS) {
-                const item = localStorage.getItem(key);
-                if (item !== null) {
-                    try {
-                        snapshot[key] = JSON.parse(item);
-                    } catch (_) {
-                        snapshot[key] = item;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && isSyncedKey(key)) {
+                    const item = localStorage.getItem(key);
+                    if (item !== null) {
+                        try {
+                            snapshot[key] = JSON.parse(item);
+                        } catch (_) {
+                            snapshot[key] = item;
+                        }
                     }
                 }
             }
-            await pushRemoteSync(syncId, snapshot);
+            if (Object.keys(snapshot).length > 0) {
+                await pushRemoteSync(syncId, snapshot);
+            }
         } catch (err) {
             console.warn('[moxiDataBridge] Push sync failed:', err);
         }
@@ -73,7 +85,7 @@ async function pullAndApplyRemote() {
         isApplyingRemote = true;
         try {
             for (const key of Object.keys(remoteData)) {
-                if (!SYNCED_KEYS.includes(key)) continue;
+                if (!isSyncedKey(key)) continue;
                 const remoteVal = remoteData[key];
                 if (remoteVal === undefined || remoteVal === null) continue;
 
@@ -121,19 +133,31 @@ function initMoxiDataBridge() {
     // Pull remote data immediately
     pullAndApplyRemote();
 
-    // Hook localStorage.setItem to capture changes made by WASM core, UI, and Moxi
+    // Hook Storage.prototype.setItem and localStorage.setItem to capture all changes made by WASM, UI, and Moxi
+    try {
+        if (typeof Storage !== 'undefined' && Storage.prototype && Storage.prototype.setItem) {
+            const originalStorageSetItem = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (key, value) {
+                originalStorageSetItem.apply(this, arguments);
+                if (this === window.localStorage && !isApplyingRemote && isSyncedKey(key)) {
+                    schedulePush();
+                }
+            };
+        }
+    } catch (_e) {}
+
     const originalSetItem = window.localStorage.setItem.bind(window.localStorage);
     window.localStorage.setItem = function (key, value) {
         originalSetItem(key, value);
-        if (!isApplyingRemote && SYNCED_KEYS.includes(key)) {
+        if (!isApplyingRemote && isSyncedKey(key)) {
             schedulePush();
         }
     };
 
     // Listen for storage events from other tabs
     window.addEventListener('storage', (event) => {
-        if (!isApplyingRemote && SYNCED_KEYS.includes(event.key)) {
-            schedulePush(3000);
+        if (!isApplyingRemote && isSyncedKey(event.key)) {
+            schedulePush(2000);
         }
     });
 
@@ -145,7 +169,7 @@ function initMoxiDataBridge() {
     // Listen for profile changes to push to cloud
     window.addEventListener('moxi-profile-changed', () => {
         if (!isApplyingRemote) {
-            schedulePush(1000);
+            schedulePush(500);
         }
     });
 
