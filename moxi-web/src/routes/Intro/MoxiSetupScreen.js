@@ -167,7 +167,7 @@ const MoxiSetupScreen = ({ onComplete }) => {
                 </div>
 
                 <button className={styles['continue-btn']} onClick={handleSaveAndContinue}>
-                    Start Watching →
+                    Continue to Sign In / Sign Up →
                 </button>
 
                 <div className={styles['footer-note']}>

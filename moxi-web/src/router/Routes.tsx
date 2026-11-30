@@ -6,6 +6,7 @@ import { Routes as RRoutes, Route as RRoute, useLocation, useNavigate, useNaviga
 import type { Location } from 'react-router';
 import { useProfile } from 'stremio/common';
 import { isSetupCompleted } from 'stremio/common/moxiSync';
+import { isMoxiAuthenticated } from 'stremio/common/moxiAuth';
 import { supportsViewTransitions } from 'stremio/common/Platform/device';
 import routerPaths from './routerPaths';
 import Route from './Route';
@@ -58,17 +59,19 @@ const Routes = () => {
      * Replaced onRouteChange with following useEffect:
      */
     React.useEffect(() => {
-        // Handle redirect if user logs out of legacy Stremio auth
-        if (previousAuthRef.current !== null && profile.auth === null && !isSetupCompleted()) {
-            previousAuthRef.current = profile.auth;
+        const searchParams = new URLSearchParams(location.search);
+        const authenticated = isMoxiAuthenticated() || profile.auth !== null;
+
+        // If authenticated and on /intro without reconfigure query, proceed to app
+        if (authenticated && location.pathname === '/intro' && !searchParams.get('reconfigure')) {
+            navigate('/', { replace: true });
+        }
+
+        // If not authenticated and not on /intro, redirect to intro to log in or set up
+        if (!authenticated && location.pathname !== '/intro') {
             navigate('/intro', { replace: true });
         }
 
-        // Handle redirect if setup is completed and user navigates to /intro
-        const searchParams = new URLSearchParams(location.search);
-        if (location.pathname === '/intro' && isSetupCompleted() && !searchParams.get('reconfigure')) {
-            navigate('/', { replace: true });
-        }
         previousAuthRef.current = profile.auth;
     }, [location.pathname, location.search, profile.auth]);
 

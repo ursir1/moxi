@@ -12,6 +12,7 @@ const { useFullscreen } = require('stremio/common/Fullscreen');
 const useProfile = require('stremio/common/useProfile');
 const { useMoxiProfile, resolveAvatarUrl } = require('stremio/common/moxiProfiles');
 const { getSyncConfig } = require('stremio/common/moxiSync');
+const { getMoxiUser, moxiLogout } = require('stremio/common/moxiAuth');
 const usePWA = require('stremio/common/usePWA');
 const { default: useInstallPrompt } = require('stremio/common/useInstallPrompt');
 const { default: usePlayUrl } = require('stremio/common/usePlayUrl');
@@ -62,11 +63,16 @@ const NavMenuContent = ({ onClick }) => {
         }
     }, [handlePlayUrl]);
     const syncCfg = React.useMemo(() => getSyncConfig(), []);
+    const moxiUser = React.useMemo(() => getMoxiUser(), []);
+    const userEmail = moxiUser ? moxiUser.email : (profile.auth ? profile.auth.user?.email : null);
+
     const handleAuth = React.useCallback(() => {
-        return profile.auth !== null
-            ? logoutButtonOnClick()
-            : navigate('/settings/account');
-    }, [profile.auth, logoutButtonOnClick, navigate]);
+        if (profile.auth !== null) {
+            logoutButtonOnClick();
+        } else {
+            moxiLogout();
+        }
+    }, [profile.auth, logoutButtonOnClick]);
 
     const activeAvatar = React.useMemo(() => {
         const fallback = (profile && profile.auth && profile.auth.user && profile.auth.user.avatar) ?
@@ -95,12 +101,12 @@ const NavMenuContent = ({ onClick }) => {
                         <div className={styles['email-label']} style={{ fontWeight: 700, color: '#2FBF71' }}>
                             {activeProfile?.name || 'Primary Profile'}
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#9ca3af', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {profile.auth === null ? (syncCfg.provider === 'local' ? 'Local Mode' : `${syncCfg.provider.toUpperCase()} Sync`) : profile.auth.user.email}
+                        <div style={{ fontSize: '0.75rem', color: '#9ca3af', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={userEmail || 'Local Offline Account'}>
+                            {userEmail || 'Local Offline Account'}
                         </div>
                     </div>
-                    <Button className={styles['logout-button-container']} title={profile.auth === null ? 'Sync Settings' : t('LOG_OUT')} onClick={handleAuth}>
-                        <div className={styles['logout-label']}>{profile.auth === null ? 'Sync' : t('LOG_OUT')}</div>
+                    <Button className={styles['logout-button-container']} title={t('LOG_OUT')} onClick={handleAuth}>
+                        <div className={styles['logout-label']}>{t('LOG_OUT')}</div>
                     </Button>
                 </div>
             </div>

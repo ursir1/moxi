@@ -8,6 +8,7 @@ import getAvatar from '../getAvatar';
 import styles from './Account.less';
 const { useMoxiProfile } = require('stremio/common/moxiProfiles');
 const { getSyncConfig, setSetupCompleted } = require('stremio/common/moxiSync');
+const { getMoxiUser, moxiLogout } = require('stremio/common/moxiAuth');
 
 type Props = {
     profile: Profile,
@@ -25,14 +26,21 @@ const Account = ({ profile, dataExport }: Props) => {
 
     const avatar = useMemo(() => getAvatar(profile.auth), [profile.auth, activeProfile]);
 
+    const moxiUser = useMemo(() => getMoxiUser(), []);
+    const userEmail = moxiUser ? moxiUser.email : (profile.auth ? profile.auth.user?.email : null);
+
     const onLogout = useCallback(() => {
-        core.transport.dispatch({
-            action: 'Ctx',
-            args: {
-                action: 'Logout'
-            }
-        });
-    }, []);
+        if (profile.auth !== null) {
+            core.transport.dispatch({
+                action: 'Ctx',
+                args: {
+                    action: 'Logout'
+                }
+            });
+        } else {
+            moxiLogout();
+        }
+    }, [profile.auth]);
 
     return (
         <React.Fragment>
@@ -44,29 +52,15 @@ const Account = ({ profile, dataExport }: Props) => {
                             {activeProfile?.name || 'Primary Profile'}
                         </div>
                         <div style={{ fontSize: '0.85rem', color: '#9ca3af' }}>
-                            {profile.auth === null ? (syncCfg.provider === 'local' ? 'Local Offline Mode (100% Private)' : `Sync: ${syncCfg.provider.toUpperCase()} (${syncCfg.syncId || 'default_user'})`) : profile.auth.user.email}
+                            {userEmail || 'Local Offline Account'}
                         </div>
-                        {
-                            profile.auth === null &&
-                                <div className={styles['hint']}>
-                                    {syncCfg.provider === 'local'
-                                        ? 'All library, addons, and watch progress stay on this device.'
-                                        : 'All library, addons, and watch progress sync automatically with your cloud.'}
-                                </div>
-                        }
+                        <div className={styles['hint']}>
+                            {syncCfg.provider === 'local'
+                                ? 'Local Mode · Stored strictly on this device'
+                                : `Synced with ${syncCfg.provider.toUpperCase()} · Multi-account cloud active`}
+                        </div>
                     </div>
-                    {
-                        profile.auth !== null ?
-                            <RowButton icon={'exit'} label={t('LOG_OUT')} onClick={onLogout} />
-                            :
-                            <RowButton
-                                label="Reconfigure Sync"
-                                onClick={() => {
-                                    setSetupCompleted(false);
-                                    window.location.hash = '#/intro?reconfigure=true';
-                                }}
-                            />
-                    }
+                    <RowButton icon={'exit'} label={t('LOG_OUT')} onClick={onLogout} />
                 </div>
             </Group>
             <Group title="Moxi Profiles & Avatars">

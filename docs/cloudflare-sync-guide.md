@@ -46,31 +46,101 @@ export default {
       'Access-Control-Allow-Headers': 'Content-Type, Accept',
     };
 
-    // Preflight check
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders });
     }
 
     const url = new URL(request.url);
 
-    // 1. GET: Fetch user's profiles and sync state
+    // Hash helper for secure password verification
+    async function hashPassword(str) {
+      const buf = new TextEncoder().encode(str + ':moxi_salt_v1');
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // 1. GET: Fetch user's data snapshot
     if (request.method === 'GET') {
-      const user = url.searchParams.get('user') || 'default_user';
-      const stored = await env.MOXI_KV.get(user);
-      return new Response(stored || JSON.stringify({ data: null }), {
+      const email = url.searchParams.get('email');
+      const user = url.searchParams.get('user');
+      const key = email ? `data:${email.toLowerCase().trim()}` : (user || 'default_user');
+      const stored = await env.MOXI_KV.get(key);
+      let parsed = null;
+      try { parsed = stored ? JSON.parse(stored) : null; } catch(_) {}
+      return new Response(JSON.stringify({ success: true, data: parsed?.data !== undefined ? parsed.data : parsed }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // 2. POST: Save user's profiles and sync state
+    // 2. POST: Auth (Register / Login) & Data Sync
     if (request.method === 'POST') {
       try {
         const body = await request.json();
-        const user = body.user || 'default_user';
-        await env.MOXI_KV.put(user, JSON.stringify(body));
+        const action = body.action || (body.data ? 'sync' : 'put');
+
+        // A. Multi-Account Registration
+        if (action === 'register') {
+          const email = (body.email || '').toLowerCase().trim();
+          const password = body.password || '';
+          if (!email || !password || password.length < 4) {
+            return new Response(JSON.stringify({ error: 'Valid email and password (min 4 chars) required' }), {
+              status: 400,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+          const existing = await env.MOXI_KV.get(`user:${email}`);
+          if (existing) {
+            return new Response(JSON.stringify({ error: 'An account with this email already exists' }), {
+              status: 400,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+          const hash = await hashPassword(password);
+          await env.MOXI_KV.put(`user:${email}`, JSON.stringify({ email, hash, createdAt: Date.now() }));
+          return new Response(JSON.stringify({ success: true, email }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        // B. Multi-Account Login
+        if (action === 'login') {
+          const email = (body.email || '').toLowerCase().trim();
+          const password = body.password || '';
+          const userRecordRaw = await env.MOXI_KV.get(`user:${email}`);
+          if (!userRecordRaw) {
+            return new Response(JSON.stringify({ error: 'No account found with this email' }), {
+              status: 404,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+          const userRecord = JSON.parse(userRecordRaw);
+          const hash = await hashPassword(password);
+          if (userRecord.hash !== hash) {
+            return new Response(JSON.stringify({ error: 'Incorrect password' }), {
+              status: 401,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+          const dataRaw = await env.MOXI_KV.get(`data:${email}`);
+          let parsedData = null;
+          try { parsedData = dataRaw ? JSON.parse(dataRaw) : null; } catch(_) {}
+          return new Response(JSON.stringify({
+            success: true,
+            email,
+            data: parsedData?.data !== undefined ? parsedData.data : parsedData
+          }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+
+        // C. Data Sync (Save addons, library, progress)
+        const email = body.email ? body.email.toLowerCase().trim() : null;
+        const targetKey = email ? `data:${email}` : (body.user || 'default_user');
+        await env.MOXI_KV.put(targetKey, JSON.stringify(body));
         return new Response(JSON.stringify({ success: true }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
+
       } catch (err) {
         return new Response(JSON.stringify({ error: err.message }), {
           status: 400,

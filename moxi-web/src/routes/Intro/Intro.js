@@ -16,6 +16,7 @@ const useFacebookLogin = require('./useFacebookLogin');
 const { default: useAppleLogin } = require('./useAppleLogin');
 const { isSetupCompleted } = require('stremio/common/moxiSync');
 const MoxiSetupScreen = require('./MoxiSetupScreen');
+const MoxiAuthForm = require('./MoxiAuthForm');
 
 const styles = require('./styles');
 
@@ -292,19 +293,24 @@ const Intro = () => {
         };
     }, [routeFocused]);
 
-    const handleSetupComplete = React.useCallback(() => {
-        setSetupDone(true);
-        navigate('/', { replace: true });
-    }, [navigate]);
-
     if (!setupDone) {
         return (
             <div className={styles['intro-container']}>
                 <div className={styles['background-container']} />
-                <MoxiSetupScreen onComplete={handleSetupComplete} />
+                <MoxiSetupScreen onComplete={() => setSetupDone(true)} />
             </div>
         );
     }
+
+    return (
+        <div className={styles['intro-container']}>
+            <div className={styles['background-container']} />
+            <MoxiAuthForm
+                onSuccess={() => navigate('/', { replace: true })}
+                onReconfigure={() => setSetupDone(false)}
+            />
+        </div>
+    );
 
     return (
         <div className={styles['intro-container']}>

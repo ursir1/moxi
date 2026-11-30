@@ -10,6 +10,7 @@ import getAvatar from '../getAvatar';
 import styles from './AccountRow.less';
 const { useMoxiProfile } = require('stremio/common/moxiProfiles');
 const { getSyncConfig } = require('stremio/common/moxiSync');
+const { getMoxiUser } = require('stremio/common/moxiAuth');
 
 type Props = {
     className?: string,
@@ -25,8 +26,10 @@ const AccountRow = ({ className, profile, card, selected, onClick }: Props) => {
     const syncCfg = useMemo(() => getSyncConfig(), []);
 
     const avatar = useMemo(() => getAvatar(profile.auth), [profile.auth, activeProfile]);
-    const title = activeProfile?.name || (profile.auth === null ? 'Moxi Profile' : t('ACCOUNT'));
-    const caption = profile.auth === null ? (syncCfg.provider === 'local' ? 'Local Mode' : `${syncCfg.provider.toUpperCase()} Sync`) : profile.auth.user.email;
+    const moxiUser = useMemo(() => getMoxiUser(), []);
+    const userEmail = moxiUser ? moxiUser.email : (profile.auth ? profile.auth.user?.email : null);
+    const title = activeProfile?.name || 'Primary Profile';
+    const caption = userEmail || 'Local Offline Account';
 
     return (
         <Button

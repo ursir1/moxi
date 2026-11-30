@@ -34,6 +34,7 @@ const { default: useMediaQuery } = require('./useMediaQuery');
 const { default: useLanguageSorting } = require('./useLanguageSorting');
 const moxiSync = require('./moxiSync');
 const moxiDataBridge = require('./moxiDataBridge');
+const moxiAuth = require('./moxiAuth');
 
 module.exports = {
     FileDropProvider,
@@ -83,5 +84,6 @@ module.exports = {
     useMediaQuery,
     useLanguageSorting,
     moxiSync,
-    moxiDataBridge
+    moxiDataBridge,
+    moxiAuth
 };

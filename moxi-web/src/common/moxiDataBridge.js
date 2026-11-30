@@ -4,6 +4,7 @@
 // with User's chosen decentralized storage (Local, Cloudflare KV, or Supabase).
 
 const { getSyncConfig, getSyncId, pullRemoteSync, pushRemoteSync } = require('./moxiSync');
+const { getMoxiUser } = require('./moxiAuth');
 
 const SYNCED_KEYS = [
     'library',
@@ -27,7 +28,8 @@ function schedulePush(delay = 1800) {
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(async () => {
         try {
-            const syncId = getSyncId();
+            const authUser = getMoxiUser();
+            const syncId = (authUser && authUser.email) ? authUser.email : getSyncId();
             const snapshot = {};
             for (const key of SYNCED_KEYS) {
                 const item = localStorage.getItem(key);
@@ -61,7 +63,8 @@ async function pullAndApplyRemote() {
     const config = getSyncConfig();
     if (config.provider === 'local') return false;
 
-    const syncId = getSyncId();
+    const authUser = getMoxiUser();
+    const syncId = (authUser && authUser.email) ? authUser.email : getSyncId();
     try {
         const remoteData = await pullRemoteSync(syncId);
         if (!remoteData || typeof remoteData !== 'object') return false;

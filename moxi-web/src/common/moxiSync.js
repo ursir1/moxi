@@ -74,7 +74,11 @@ async function pullRemoteSync(userId) {
     try {
         if (config.provider === 'cloudflare' && config.cloudflareUrl) {
             const url = new URL(config.cloudflareUrl);
-            url.searchParams.set('user', userId);
+            if (userId.includes('@')) {
+                url.searchParams.set('email', userId);
+            } else {
+                url.searchParams.set('user', userId);
+            }
             const res = await fetch(url.toString(), { method: 'GET', headers: { 'Accept': 'application/json' } });
             if (res.ok) {
                 const json = await res.json();
@@ -109,10 +113,13 @@ async function pushRemoteSync(userId, data) {
     const config = getSyncConfig();
     try {
         if (config.provider === 'cloudflare' && config.cloudflareUrl) {
+            const body = userId.includes('@')
+                ? { email: userId, data }
+                : { user: userId, data };
             const res = await fetch(config.cloudflareUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user: userId, data })
+                body: JSON.stringify(body)
             });
             return res.ok;
         } else if (config.provider === 'supabase' && config.supabaseUrl && config.supabaseKey) {
