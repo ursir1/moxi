@@ -53,12 +53,21 @@ function getSyncConfig() {
     };
 }
 
+function normalizeUrl(url) {
+    if (!url || !url.trim()) return '';
+    let clean = url.trim();
+    if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+        clean = 'https://' + clean;
+    }
+    return clean.replace(/\/+$/, '');
+}
+
 function saveSyncConfig({ provider = 'local', cloudflareUrl = '', supabaseUrl = '', supabaseKey = '', syncId = '' }) {
     if (typeof window === 'undefined') return;
     try {
         localStorage.setItem(SYNC_PROVIDER_KEY, provider);
-        localStorage.setItem(SYNC_CF_URL_KEY, String(cloudflareUrl).trim());
-        localStorage.setItem(SYNC_SB_URL_KEY, String(supabaseUrl).trim());
+        localStorage.setItem(SYNC_CF_URL_KEY, normalizeUrl(cloudflareUrl));
+        localStorage.setItem(SYNC_SB_URL_KEY, normalizeUrl(supabaseUrl));
         localStorage.setItem(SYNC_SB_KEY_KEY, String(supabaseKey).trim());
         if (syncId && syncId.trim()) {
             localStorage.setItem(SYNC_ID_KEY, String(syncId).trim());
@@ -148,6 +157,7 @@ module.exports = {
     setSetupCompleted,
     getSyncConfig,
     saveSyncConfig,
+    normalizeUrl,
     getSyncId,
     pullRemoteSync,
     pushRemoteSync

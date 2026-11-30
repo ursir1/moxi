@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Moxi
 // Decentralized Multi-Account Auth System for Moxi (Cloudflare KV, Supabase & Local)
 
-const { getSyncConfig } = require('./moxiSync');
+const { getSyncConfig, normalizeUrl } = require('./moxiSync');
 
 const MOXI_AUTH_USER_KEY = 'moxi_auth_user';
 const MOXI_AUTH_EVENT = 'moxi-auth-changed';
@@ -64,8 +64,9 @@ async function moxiRegister(email, password) {
     const config = getSyncConfig();
 
     if (config.provider === 'cloudflare' && config.cloudflareUrl) {
+        const targetUrl = normalizeUrl(config.cloudflareUrl);
         try {
-            const res = await fetch(config.cloudflareUrl.trim(), {
+            const res = await fetch(targetUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'register', email: cleanEmail, password })
@@ -78,7 +79,7 @@ async function moxiRegister(email, password) {
                 json = { error: rawText || 'Cloudflare Worker returned an unexpected non-JSON response.' };
             }
             if (!res.ok || json.error) {
-                return { success: false, error: json.error || 'Sign up failed.' };
+                return { success: false, error: json.error || (res.status === 404 ? `Worker not found at ${targetUrl}` : `Sign up failed (${res.status})`) };
             }
             clearUserData();
             const userObj = { email: cleanEmail, provider: 'cloudflare' };
@@ -132,8 +133,9 @@ async function moxiLogin(email, password) {
     const config = getSyncConfig();
 
     if (config.provider === 'cloudflare' && config.cloudflareUrl) {
+        const targetUrl = normalizeUrl(config.cloudflareUrl);
         try {
-            const res = await fetch(config.cloudflareUrl.trim(), {
+            const res = await fetch(targetUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'login', email: cleanEmail, password })
@@ -146,7 +148,7 @@ async function moxiLogin(email, password) {
                 json = { error: rawText || 'Cloudflare Worker returned an unexpected non-JSON response.' };
             }
             if (!res.ok || json.error) {
-                return { success: false, error: json.error || 'Login failed.' };
+                return { success: false, error: json.error || (res.status === 404 ? `Worker not found at ${targetUrl}` : `Login failed (${res.status})`) };
             }
             clearUserData();
             if (json.data) {

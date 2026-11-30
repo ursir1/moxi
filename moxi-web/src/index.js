@@ -50,7 +50,11 @@ const translations = Object.fromEntries(Object.entries(stremioTranslations()).ma
         RESTART_REQUIRED_MESSAGE: 'Moxi needs to restart for this setting to take effect.',
         MOBILE_LOG_INTO: 'Log in to your Moxi account ',
         MOBILE_NO_ADDON_ACTIVE: 'No Moxi addon active for this type.',
-        SETTINGS_PLAN_SUPPORTERS: 'Moxi Supporters'
+        SETTINGS_PLAN_SUPPORTERS: 'Moxi Supporters',
+        READ_AND_AGREE: 'I have read and agree with the Moxi',
+        MARKETING_AGREE: 'I agree to receive communications from Moxi',
+        TOS: 'Terms and Conditions',
+        PRIVACY_POLICY: 'Privacy Policy'
     }
 }]));
 
