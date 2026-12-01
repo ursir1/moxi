@@ -15,6 +15,7 @@ const SYNCED_KEYS = [
     'moxi_active_profile',
     'moxi_hero_items',
     'moxi_watched_ids',
+    'moxi_spotlight_requests',
     'search_history'
 ];
 
