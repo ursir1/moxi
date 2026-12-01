@@ -95,11 +95,13 @@ async function pullAndApplyRemote() {
                     let localProfile = {};
                     try { localProfile = localRaw ? JSON.parse(localRaw) : {}; } catch (_) {}
                     const remoteProfile = typeof remoteVal === 'string' ? JSON.parse(remoteVal) : remoteVal;
-                    const mergedAddons = mergeAddons(localProfile.addons || [], remoteProfile.addons || []);
+                    const resolvedAddons = Array.isArray(remoteProfile.addons)
+                        ? remoteProfile.addons
+                        : (localProfile.addons || []);
                     const merged = {
                         ...localProfile,
                         ...remoteProfile,
-                        addons: mergedAddons,
+                        addons: resolvedAddons,
                         settings: { ...(remoteProfile.settings || {}), ...(localProfile.settings || {}) }
                     };
                     localStorage.setItem('profile', JSON.stringify(merged));
