@@ -1,4 +1,5 @@
 import Bridge from '@stremio/stremio-core-web/bridge';
+const { schedulePush } = require('stremio/common/moxiDataBridge');
 
 const worker = new Worker(`${process.env.COMMIT_HASH}/scripts/worker.js`);
 const bridge = new Bridge(window, worker);
@@ -29,7 +30,12 @@ const createTransport = (): CoreTransport => {
 
     const dispatch = (action: DispatchAction, model?: string): Promise<void> => {
         pendingStates.clear();
-        return bridge.call(['dispatch'], [action, model, location.hash]);
+        const result = bridge.call(['dispatch'], [action, model, location.hash]);
+        const actionName = action && typeof action === 'object' ? (action as { action?: string }).action : undefined;
+        if (actionName === 'Ctx' || actionName === 'Addons' || actionName === 'MetaDetails' || actionName === 'Player') {
+            result.then(() => schedulePush(600), () => {});
+        }
+        return result;
     };
 
     const encodeStream = (stream: Stream): Promise<string> => {
