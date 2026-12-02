@@ -33,16 +33,20 @@ const createTransport = (): CoreTransport => {
         const result = bridge.call(['dispatch'], [action, model, location.hash]);
         const actionName = action && typeof action === 'object' ? (action as { action?: string }).action : undefined;
         if (actionName === 'Ctx' || actionName === 'Addons' || actionName === 'MetaDetails' || actionName === 'Player') {
-            result.then(async () => {
+            result.then(() => {
                 if (actionName === 'Ctx' || actionName === 'Addons') {
-                    try {
-                        const ctx = await getState('ctx') as { profile?: object } | null;
-                        if (ctx && ctx.profile) {
-                            localStorage.setItem('profile', JSON.stringify(ctx.profile));
-                        }
-                    } catch (_e) {}
+                    setTimeout(async () => {
+                        try {
+                            const ctx = await getState('ctx') as { profile?: object } | null;
+                            if (ctx && ctx.profile) {
+                                localStorage.setItem('profile', JSON.stringify(ctx.profile));
+                            }
+                        } catch (_e) {}
+                        schedulePush(300);
+                    }, 1500);
+                } else {
+                    schedulePush(500);
                 }
-                schedulePush(500);
             }, () => {});
         }
         return result;
