@@ -84,6 +84,7 @@ async function pullAndApplyRemote() {
         if (!remoteData || typeof remoteData !== 'object') return false;
 
         isApplyingRemote = true;
+        let coreDataChanged = false;
         try {
             for (const key of Object.keys(remoteData)) {
                 if (!isSyncedKey(key)) continue;
@@ -104,14 +105,22 @@ async function pullAndApplyRemote() {
                         addons: resolvedAddons,
                         settings: { ...(remoteProfile.settings || {}), ...(localProfile.settings || {}) }
                     };
-                    localStorage.setItem('profile', JSON.stringify(merged));
+                    const nextRaw = JSON.stringify(merged);
+                    if (localRaw !== nextRaw) {
+                        coreDataChanged = true;
+                    }
+                    localStorage.setItem('profile', nextRaw);
                 } else if (key === 'library') {
                     const localRaw = localStorage.getItem('library');
                     let localLib = {};
                     try { localLib = localRaw ? JSON.parse(localRaw) : {}; } catch (_) {}
                     const remoteLib = typeof remoteVal === 'string' ? JSON.parse(remoteVal) : remoteVal;
                     const merged = { ...remoteLib, ...localLib };
-                    localStorage.setItem('library', JSON.stringify(merged));
+                    const nextRaw = JSON.stringify(merged);
+                    if (localRaw !== nextRaw) {
+                        coreDataChanged = true;
+                    }
+                    localStorage.setItem('library', nextRaw);
                 } else {
                     const serialized = typeof remoteVal === 'object' ? JSON.stringify(remoteVal) : String(remoteVal);
                     localStorage.setItem(key, serialized);
@@ -120,6 +129,14 @@ async function pullAndApplyRemote() {
         } finally {
             isApplyingRemote = false;
         }
+        try {
+            if (coreDataChanged && !sessionStorage.getItem('moxi_sync_reloaded')) {
+                sessionStorage.setItem('moxi_sync_reloaded', '1');
+                window.location.reload();
+            } else if (!coreDataChanged) {
+                sessionStorage.removeItem('moxi_sync_reloaded');
+            }
+        } catch (_e) {}
         return true;
     } catch (err) {
         console.warn('[moxiDataBridge] Pull sync failed:', err);
