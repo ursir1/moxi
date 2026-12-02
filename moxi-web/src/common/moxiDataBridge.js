@@ -129,14 +129,6 @@ async function pullAndApplyRemote() {
         } finally {
             isApplyingRemote = false;
         }
-        try {
-            if (coreDataChanged && !sessionStorage.getItem('moxi_sync_reloaded')) {
-                sessionStorage.setItem('moxi_sync_reloaded', '1');
-                window.location.reload();
-            } else if (!coreDataChanged) {
-                sessionStorage.removeItem('moxi_sync_reloaded');
-            }
-        } catch (_e) {}
         return true;
     } catch (err) {
         console.warn('[moxiDataBridge] Pull sync failed:', err);
