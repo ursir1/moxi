@@ -78,19 +78,32 @@ const appInfo = {
 };
 
 const root = ReactDOM.createRoot(document.getElementById('app'));
-root.render(
-    <React.StrictMode>
-        <PlatformProvider>
-            <CoreProvider appInfo={appInfo}>
-                <FileDropProvider>
-                    <HashRouter>
-                        <WindowFocusedProvider>
-                            <WebUpdateScreen />
-                            <App />
-                        </WindowFocusedProvider>
-                    </HashRouter>
-                </FileDropProvider>
-            </CoreProvider>
-        </PlatformProvider>
-    </React.StrictMode>
-);
+
+async function boot() {
+    if (moxiDataBridge && typeof moxiDataBridge.pullAndApplyRemote === 'function') {
+        try {
+            await Promise.race([
+                moxiDataBridge.pullAndApplyRemote(),
+                new Promise((resolve) => setTimeout(resolve, 3000))
+            ]);
+        } catch (_e) {}
+    }
+    root.render(
+        <React.StrictMode>
+            <PlatformProvider>
+                <CoreProvider appInfo={appInfo}>
+                    <FileDropProvider>
+                        <HashRouter>
+                            <WindowFocusedProvider>
+                                <WebUpdateScreen />
+                                <App />
+                            </WindowFocusedProvider>
+                        </HashRouter>
+                    </FileDropProvider>
+                </CoreProvider>
+            </PlatformProvider>
+        </React.StrictMode>
+    );
+}
+
+boot();
