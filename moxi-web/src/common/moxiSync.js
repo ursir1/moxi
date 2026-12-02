@@ -128,8 +128,7 @@ async function pushRemoteSync(userId, data) {
             const res = await fetch(config.cloudflareUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body),
-                keepalive: true
+                body: JSON.stringify(body)
             });
             return res.ok;
         } else if (config.provider === 'supabase' && config.supabaseUrl && config.supabaseKey) {
