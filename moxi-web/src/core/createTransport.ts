@@ -33,7 +33,7 @@ const createTransport = (): CoreTransport => {
         const result = bridge.call(['dispatch'], [action, model, location.hash]);
         const actionName = action && typeof action === 'object' ? (action as { action?: string }).action : undefined;
         if (actionName === 'Ctx' || actionName === 'Addons' || actionName === 'MetaDetails' || actionName === 'Player') {
-            result.then(() => schedulePush(600), () => {});
+            result.then(() => schedulePush(2000), () => {});
         }
         return result;
     };
