@@ -29,6 +29,17 @@ function isSyncedKey(key) {
 let pushTimer = null;
 let isApplyingRemote = false;
 
+function showSyncError(msg) {
+    if (typeof document === 'undefined') return;
+    try {
+        const el = document.createElement('div');
+        el.textContent = 'Moxi Sync Error: ' + msg;
+        el.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;background:#b91c1c;color:#fff;padding:10px 14px;border-radius:8px;font:13px/1.4 sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.4);max-width:360px;';
+        document.body.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 6000);
+    } catch (_e) {}
+}
+
 function schedulePush(delay = 1500) {
     if (isApplyingRemote) return;
     const config = getSyncConfig();
@@ -54,10 +65,14 @@ function schedulePush(delay = 1500) {
                 }
             }
             if (Object.keys(snapshot).length > 0) {
-                await pushRemoteSync(syncId, snapshot);
+                const ok = await pushRemoteSync(syncId, snapshot);
+                if (!ok) {
+                    showSyncError('Cloudflare/Supabase rejected push (check size or network)');
+                }
             }
         } catch (err) {
             console.warn('[moxiDataBridge] Push sync failed:', err);
+            showSyncError(err?.message || 'Push failed');
         }
     }, delay);
 }
