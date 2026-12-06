@@ -189,6 +189,15 @@ function initMoxiDataBridge() {
     window.addEventListener('moxi-auth-changed', () => {
         pullAndApplyRemote();
     });
+
+    // Pull latest remote snapshot when returning to an already-open tab/app
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && !pushTimer) {
+                pullAndApplyRemote();
+            }
+        });
+    }
 }
 
 module.exports = {
